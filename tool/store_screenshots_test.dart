@@ -28,6 +28,7 @@ import 'package:depitun/core/theme/app_colors.dart';
 import 'package:depitun/domain/entities/announcement.dart';
 import 'package:depitun/domain/entities/app_settings.dart';
 import 'package:depitun/domain/entities/soldier_profile.dart';
+import 'package:depitun/domain/entities/song.dart';
 import 'package:depitun/domain/repositories/announcements_repository.dart';
 import 'package:depitun/domain/usecases/compute_service_progress.dart';
 import 'package:depitun/presentation/announcements/announcements_screen.dart';
@@ -40,6 +41,7 @@ import 'package:depitun/presentation/share/share_card_screen.dart';
 import 'package:depitun/presentation/shared/state/announcements_provider.dart';
 import 'package:depitun/presentation/shared/state/theme_providers.dart';
 import 'package:depitun/presentation/shell/glass_nav_bar.dart';
+import 'package:depitun/presentation/song/song_of_the_day_controller.dart';
 import 'package:depitun/presentation/statistics/statistics_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -115,9 +117,10 @@ List<(String, String)> get scenes => [
       'Все твои солдаты —\nв одном месте', 'Several soldiers,\none app')),
   ('messages', t('Ջերմ խոսքեր\nամեն օր', 'Тёплые слова\nкаждый день',
       'Warm words\nevery day')),
-  // The one scene that says the theme can change; every shot is dark.
-  ('settings', t('Մուգ կամ բաց՝\nընտրիր թեման', 'Тёмная или светлая —\nвыбирай',
-      'Dark or light —\nyour choice')),
+  // The theme picker is hidden while the app is dark-only, so this scene
+  // speaks for the language picker and the reminders shown at its top.
+  ('settings', t('Երեք լեզու\nև հիշեցումներ', 'Три языка\nи напоминания',
+      'Three languages,\ndaily reminders')),
 ];
 
 const _captionFont = 'NotoSerifArmenian_800';
@@ -205,6 +208,16 @@ List<Announcement> get messages => [
       'Теперь можно делиться своими достижениями с друзьями.',
       'You can now share your milestones with friends.')),
 ];
+
+/// Komitas' "Krunk", the song of the day on the Armenian Home shot. No cover
+/// art: widget tests can't load network images.
+const song = Song(
+  source: SongSource.appleMusic,
+  trackId: 'store-sample',
+  title: 'Կռունկ',
+  artist: 'Կոմիտաս',
+  previewUrl: 'https://example.invalid/krunk.m4a',
+);
 
 class _Messages implements AnnouncementsRepository {
   @override
@@ -660,6 +673,9 @@ void main() {
         quotesProvider.overrideWith(
           (ref) => (jsonDecode(quotes) as List).cast<String>(),
         ),
+        // Home shows the song of the day in Armenian only; a classic stands
+        // in for whatever the owner has set today.
+        songOfTheDayProvider.overrideWith((ref) => Stream.value(song)),
       ];
 
       final key = GlobalKey();
