@@ -8,6 +8,7 @@
  *   title_en, body_en:  string   English
  *   audience: "all" | "hy" | "ru" | "en"   who gets it; absent = "all"
  *   sendAt: timestamp   when it should go out
+ *   hidden: true        optional; pushed, but kept out of the app's history
  *   status: "scheduled" → "sending" → "sent"   (or "failed" / "expired")
  *
  * Any language may be left out. Russian and English stand in for each other
@@ -158,9 +159,11 @@ async function sendOne(doc, topic, now) {
     return;
   }
   // Everyone's pushes are "sent"; one language's are kept apart so that
-  // only that language lists them.
-  const sentStatus =
-    languages.length === 1 ? `sent_${languages[0]}` : "sent";
+  // only that language lists them. A `hidden` one is pushed but listed by
+  // no app version, which reads only "sent" and "sent_<language>".
+  const sentStatus = data.hidden === true
+    ? "sent_hidden"
+    : languages.length === 1 ? `sent_${languages[0]}` : "sent";
 
   // One message per topic. The Armenian one also goes to the bare topic,
   // which only app versions from before translation are on.
