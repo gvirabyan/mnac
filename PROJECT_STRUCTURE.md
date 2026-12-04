@@ -113,7 +113,7 @@ lib/
     ├── home_widget_service.dart  # writes countdown to Android home-screen widget via home_widget; sync() from MainShell._syncBackground
     ├── image_storage_service.dart # copy picked images into app docs dir
     ├── cartoon_avatar_service.dart # OpenAI image edit: photo -> cartoon soldier portrait (key in git-ignored core/config/secrets.dart; Codemagic writes it from OPENAI_API_KEY)
-    ├── pro_service.dart          # proProvider: Pro owned or not (one-time purchase `mnac_pro`, StoreKit); iOS only for now, see proAvailable
+    ├── pro_service.dart          # proProvider: Pro owned or not (subscription, RevenueCat); iOS only for now, see proAvailable
     ├── rewarded_ad_service.dart  # opt-in ad for a reward (extra diary photos); no ad available = reward given anyway
     └── widget_to_image.dart      # captureBoundaryToPng(): RepaintBoundary -> PNG in temp dir (for share card)
 

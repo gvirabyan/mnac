@@ -537,7 +537,7 @@ abstract final class AppStrings {
       );
   static String get diaryWatchAd => _t('Դիտել', 'Смотреть', 'Watch');
 
-  // Pro, the one-time purchase.
+  // Pro, the subscription.
   static String get proShort => 'Pro';
   static String get proTitle =>
       _t('Անջատել գովազդը', 'Убрать рекламу', 'Remove ads');
@@ -553,12 +553,20 @@ abstract final class AppStrings {
         'До $count фото в каждой записи дневника',
         'Up to $count photos in every diary entry',
       );
-  static String get proOnce => _t(
-        'Վճարում եք մեկ անգամ, գործում է ընդմիշտ',
-        'Платите один раз, действует навсегда',
-        'Pay once, keep it forever',
+  static String proMonthly(String price) =>
+      _t('1 ամիս · $price', '1 месяц · $price', '1 month · $price');
+  static String proYearly(String price) =>
+      _t('1 տարի · $price', '1 год · $price', '1 year · $price');
+  static String get proRenews => _t(
+        'Բաժանորդագրությունը երկարաձգվում է ավտոմատ, մինչև չեղարկեք այն։ '
+            'Չեղարկել կարող եք ցանկացած պահի՝ iPhone-ի կարգավորումներում։',
+        'Подписка продлевается автоматически, пока вы её не отмените. '
+            'Отменить можно в любой момент в настройках iPhone.',
+        'The subscription renews automatically until you cancel. You can '
+            'cancel any time in the iPhone settings.',
       );
-  static String get proBuy => _t('Գնել', 'Купить', 'Buy');
+  static String get proTerms =>
+      _t('Օգտագործման պայմաններ', 'Условия использования', 'Terms of use');
   static String get proRestore => _t(
         'Վերականգնել գնումը',
         'Восстановить покупку',

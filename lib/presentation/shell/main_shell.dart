@@ -277,7 +277,7 @@ class _MainShellState extends ConsumerState<MainShell>
     final pro = ref.read(proProvider.notifier);
     if (!pro.shouldOffer) return false;
     // Nothing to offer while the store cannot sell it.
-    if (await pro.loadProduct() == null || !mounted) return false;
+    if ((await pro.loadPlans()).isEmpty || !mounted) return false;
     pro.markOffered();
     await showProSheet(context);
     return true;

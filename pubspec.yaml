@@ -87,10 +87,9 @@ dependencies:
   # The backup file: zip, and picking it to restore.
   archive: ^4.0.9
   file_picker: ^13.4.1
-  # The Pro purchase, iOS only for now. The StoreKit half of in_app_purchase by
-  # itself, so that Android builds carry no Play Billing.
-  in_app_purchase_storekit: ^0.4.13
-  in_app_purchase_platform_interface: ^1.4.1
+  # The Pro subscription through RevenueCat, iOS only for now: the Android
+  # manifest drops the billing permission it brings. 12.x needs Flutter 3.41.
+  purchases_flutter: ^11.0.7
 
 dev_dependencies:
   flutter_test:

@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
+import 'package:purchases_flutter/purchases_flutter.dart'
+    show Package, PackageType;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../domain/entities/diary_entry.dart';
 import '../../services/pro_service.dart';
+
+/// Apple's standard terms, which apply to apps without their own.
+final _termsUrl = Uri.parse(
+  'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+);
+final _privacyUrl = Uri.parse(
+  'https://gvirabyan.github.io/mnac-support/privacy.html',
+);
 
 /// Offers Pro. True when it was bought or restored.
 Future<bool> showProSheet(BuildContext context) async =>
@@ -25,9 +35,9 @@ class _ProSheet extends ConsumerStatefulWidget {
 }
 
 class _ProSheetState extends ConsumerState<_ProSheet> {
-  ProductDetails? _product;
+  List<Package> _plans = const [];
 
-  /// True while the price loads or the store is at work.
+  /// True while the prices load or the store is at work.
   bool _busy = true;
   String? _message;
 
@@ -38,12 +48,12 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
   }
 
   Future<void> _load() async {
-    final product = await ref.read(proProvider.notifier).loadProduct();
+    final plans = await ref.read(proProvider.notifier).loadPlans();
     if (!mounted) return;
     setState(() {
-      _product = product;
+      _plans = plans;
       _busy = false;
-      _message = product == null ? AppStrings.proStoreUnavailable : null;
+      _message = plans.isEmpty ? AppStrings.proStoreUnavailable : null;
     });
   }
 
@@ -61,8 +71,8 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
     });
   }
 
-  Future<void> _buy(ProductDetails product) => _run(
-        (pro) async => switch (await pro.buy(product)) {
+  Future<void> _buy(Package plan) => _run(
+        (pro) async => switch (await pro.buy(plan)) {
           ProPurchase.bought || ProPurchase.canceled => null,
           ProPurchase.pending => AppStrings.proPending,
           ProPurchase.failed => AppStrings.errorGeneric,
@@ -73,6 +83,15 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
         (pro) async =>
             await pro.restore(askStore: true) ? null : AppStrings.proNotFound,
       );
+
+  static String _label(Package plan) {
+    final price = plan.storeProduct.priceString;
+    return switch (plan.packageType) {
+      PackageType.monthly => AppStrings.proMonthly(price),
+      PackageType.annual => AppStrings.proYearly(price),
+      _ => '${plan.storeProduct.title} · $price',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +104,6 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
     });
 
     final theme = Theme.of(context);
-    final product = _product;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -102,28 +120,52 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
           const SizedBox(height: AppSizes.md),
           _Benefit(AppStrings.proNoAds),
           _Benefit(AppStrings.proPhotos(DiaryEntry.proPhotos)),
-          _Benefit(AppStrings.proOnce),
           if (_message case final message?) ...[
             const SizedBox(height: AppSizes.sm),
             Text(message, style: theme.textTheme.bodyMedium),
           ],
           const SizedBox(height: AppSizes.md),
-          FilledButton(
-            onPressed: _busy || product == null ? null : () => _buy(product),
-            child: _busy
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(
-                    product == null
-                        ? AppStrings.proBuy
-                        : '${AppStrings.proBuy} · ${product.price}',
-                  ),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSizes.md),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+          for (final plan in _plans) ...[
+            FilledButton(
+              onPressed: _busy ? null : () => _buy(plan),
+              child: Text(_label(plan)),
+            ),
+            const SizedBox(height: AppSizes.sm),
+          ],
+          // Apple wants the renewal terms and both links next to the price.
+          Text(
+            AppStrings.proRenews,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           TextButton(
             onPressed: _busy ? null : _restore,
             child: Text(AppStrings.proRestore),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => launchUrl(_termsUrl),
+                child: Text(AppStrings.proTerms),
+              ),
+              TextButton(
+                onPressed: () => launchUrl(_privacyUrl),
+                child: Text(AppStrings.settingsPrivacy),
+              ),
+            ],
           ),
         ],
       ),

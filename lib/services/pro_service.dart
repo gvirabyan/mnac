@@ -1,9 +1,8 @@
-import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
-import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/di/providers.dart';
@@ -22,16 +21,20 @@ enum ProPurchase {
   failed,
 }
 
-/// Whether the user owns Pro: a one-time purchase that removes the ads and
-/// allows more diary photos.
+/// Whether the user has Pro: a subscription that removes the ads and allows
+/// more diary photos.
 ///
-/// Remembered on the phone and never taken back, so being offline or signed
-/// out of the App Store does not bring the ads back.
+/// Sold through RevenueCat, whose dashboard decides which plans are offered.
+/// The last known answer is kept on the phone, for launches without internet.
 class ProService extends Notifier<bool> {
-  /// The product's id in App Store Connect.
-  static const _productId = 'mnac_pro';
+  /// RevenueCat's public key for the iOS app; not a secret.
+  static const _apiKey = 'appl_RSmrmHsHMCvSoxSIKitPDryeEUr';
+
+  /// What every plan unlocks, as named in RevenueCat.
+  static const _entitlement = 'pro';
 
   static const _ownedKey = 'pro_owned';
+  static const _syncedKey = 'pro_synced';
   static const _offeredAtKey = 'pro_offered_at';
   static const _offerEvery = Duration(days: 7);
 
@@ -40,85 +43,69 @@ class ProService extends Notifier<bool> {
       prefs.getBool(_ownedKey) ?? false;
 
   /// Connected on first use, which only happens where [proAvailable].
-  late final InAppPurchasePlatform _store = _connect();
+  late final Future<void> _connected = _connect();
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
   @override
   bool build() => isOwned(_prefs);
 
-  InAppPurchasePlatform _connect() {
-    InAppPurchaseStoreKitPlatform.registerPlatform();
-    final store = InAppPurchasePlatform.instance;
-    // Open for as long as the app runs: an approval can come at any moment.
-    store.purchaseStream.listen(_onPurchases);
-    return store;
+  Future<void> _connect() async {
+    await Purchases.configure(PurchasesConfiguration(_apiKey));
+    // Renewals, expiries and late approvals arrive here.
+    Purchases.addCustomerInfoUpdateListener(_apply);
   }
 
-  void _onPurchases(List<PurchaseDetails> purchases) {
-    for (final purchase in purchases) {
-      if (purchase.productID != _productId) continue;
-      if (purchase.status != PurchaseStatus.purchased &&
-          purchase.status != PurchaseStatus.restored) {
-        continue;
-      }
-      _prefs.setBool(_ownedKey, true);
-      state = true;
-      // One left uncompleted is delivered again on the next launch.
-      if (purchase.pendingCompletePurchase) {
-        _store.completePurchase(purchase).ignore();
-      }
-    }
+  void _apply(CustomerInfo info) {
+    final owned = info.entitlements.active.containsKey(_entitlement);
+    _prefs.setBool(_ownedKey, owned);
+    state = owned;
   }
 
-  /// The product with its price, or null when the store cannot be reached or
-  /// does not sell it.
-  Future<ProductDetails?> loadProduct() async {
+  /// The plans on offer with their prices; empty when the store cannot be
+  /// reached or does not sell them.
+  Future<List<Package>> loadPlans() async {
     try {
-      final response = await _store
-          .queryProductDetails({_productId})
+      await _connected;
+      final offerings = await Purchases.getOfferings()
           .timeout(const Duration(seconds: 15));
-      return response.productDetails.firstOrNull;
+      return offerings.current?.availablePackages ?? const [];
     } catch (_) {
-      return null;
+      return const [];
     }
   }
 
-  Future<ProPurchase> buy(ProductDetails product) async {
-    final outcome = _store.purchaseStream
-        .expand((purchases) => purchases)
-        .firstWhere((purchase) => purchase.productID == _productId);
+  Future<ProPurchase> buy(Package plan) async {
     try {
-      await _store.buyNonConsumable(
-        purchaseParam: PurchaseParam(productDetails: product),
-      );
+      final result = await Purchases.purchase(PurchaseParams.package(plan));
+      _apply(result.customerInfo);
+      return state ? ProPurchase.bought : ProPurchase.failed;
+    } on PlatformException catch (e) {
+      return switch (PurchasesErrorHelper.getErrorCode(e)) {
+        PurchasesErrorCode.purchaseCancelledError => ProPurchase.canceled,
+        PurchasesErrorCode.paymentPendingError => ProPurchase.pending,
+        _ => ProPurchase.failed,
+      };
     } catch (_) {
-      // Also how the store answers when an earlier purchase is still
-      // unfinished, in which case Pro is already paid for.
-      return await restore() ? ProPurchase.bought : ProPurchase.failed;
+      return ProPurchase.failed;
     }
-    return switch ((await outcome).status) {
-      PurchaseStatus.purchased ||
-      PurchaseStatus.restored =>
-        ProPurchase.bought,
-      PurchaseStatus.pending => ProPurchase.pending,
-      PurchaseStatus.canceled => ProPurchase.canceled,
-      PurchaseStatus.error => ProPurchase.failed,
-    };
   }
 
-  /// Looks for an earlier purchase, without showing anything. True when Pro
-  /// is owned. With [askStore], a purchase the phone does not know of is
-  /// looked up in the App Store, which may ask for the account's password.
+  /// Checks the subscription without showing anything. True when the user has
+  /// Pro. With [askStore], purchases are looked up in the App Store again,
+  /// which may ask for the account's password.
   Future<bool> restore({bool askStore = false}) async {
     try {
-      // Found purchases arrive on the stream, an empty list if there are none.
-      final answer = _store.purchaseStream.first;
-      await _store.restorePurchases();
-      await answer.timeout(const Duration(seconds: 5));
-      if (!state && askStore) {
-        await InAppPurchaseStoreKitPlatformAddition().sync();
-        return restore();
+      await _connected;
+      if (askStore) {
+        _apply(await Purchases.restorePurchases());
+      } else if (_prefs.getBool(_syncedKey) ?? false) {
+        _apply(await Purchases.getCustomerInfo());
+      } else {
+        // A fresh install is a stranger to RevenueCat until it is shown what
+        // this Apple account has bought before.
+        _apply((await Purchases.syncPurchasesForResult()).customerInfo);
+        await _prefs.setBool(_syncedKey, true);
       }
     } catch (_) {
       // Best-effort: whatever is known already stands.
