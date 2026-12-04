@@ -7,6 +7,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/diary_entry.dart';
 import '../../domain/entities/soldier_profile.dart';
+import '../calendar/calendar_screen.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/empty_state.dart';
@@ -17,7 +18,7 @@ import 'diary_text.dart';
 import 'widgets/diary_photo.dart';
 
 /// Diary tab: the active soldier's entries, newest first, under a card that
-/// starts a new one.
+/// starts a new one. The calendar opens from the app bar.
 class DiaryScreen extends ConsumerWidget {
   const DiaryScreen({super.key});
 
@@ -33,7 +34,18 @@ class DiaryScreen extends ConsumerWidget {
         );
 
     return GradientScaffold(
-      appBar: AppBar(title: Text(AppStrings.navDiary)),
+      appBar: AppBar(
+        title: Text(AppStrings.navDiary),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.calendarTitle,
+            icon: const Icon(Icons.calendar_today_outlined),
+            onPressed: () => Navigator.of(context).push(
+              appPageRoute<void>(const CalendarScreen()),
+            ),
+          ),
+        ],
+      ),
       body: soldier == null
           ? EmptyState(
               icon: Icons.auto_stories_outlined,

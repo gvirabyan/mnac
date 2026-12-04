@@ -13,8 +13,8 @@ import '../shared/widgets/gradient_scaffold.dart';
 import 'widgets/calendar_legend.dart';
 import 'widgets/service_calendar.dart';
 
-/// Calendar tab: a month view highlighting start, today, discharge, and
-/// milestone days, with month navigation and a legend.
+/// Calendar, opened from the diary: a month view highlighting start, today,
+/// discharge, and milestone days, with month navigation and a legend.
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
 
@@ -53,8 +53,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               subtitle: AppStrings.homeNoSoldierSubtitle,
             )
           : ListView(
-              // Extra bottom inset so the last card scrolls clear of the
-              // floating glass nav bar (the shell uses extendBody: true).
               padding: EdgeInsets.fromLTRB(
                 AppSizes.screenPadding,
                 AppSizes.md,

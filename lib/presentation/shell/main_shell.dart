@@ -12,7 +12,6 @@ import '../../services/interstitial_ad_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/push_service.dart';
 import '../../services/rate_app_service.dart';
-import '../calendar/calendar_screen.dart';
 import '../diary/diary_screen.dart';
 import '../home/home_controller.dart';
 import '../home/home_screen.dart';
@@ -26,8 +25,8 @@ import '../statistics/statistics_screen.dart';
 import 'glass_nav_bar.dart';
 import 'update_dialog.dart';
 
-/// The main navigation shell: five tabs (Home / Statistics / Diary / Calendar /
-/// Settings) hosted in an [IndexedStack] to preserve each tab's state.
+/// The main navigation shell: four tabs (Home / Statistics / Diary / Settings)
+/// hosted in an [IndexedStack] to preserve each tab's state.
 ///
 /// Also hosts the app-wide milestone celebration listener so a newly reached
 /// milestone is celebrated and persisted regardless of the active tab.
@@ -59,7 +58,6 @@ class _MainShellState extends ConsumerState<MainShell>
     HomeScreen(),
     StatisticsScreen(),
     DiaryScreen(),
-    CalendarScreen(),
     SettingsScreen(),
   ];
 
@@ -392,11 +390,6 @@ class _MainShellState extends ConsumerState<MainShell>
                   icon: Icons.auto_stories_outlined,
                   selectedIcon: Icons.auto_stories_rounded,
                   label: AppStrings.navDiary,
-                ),
-                GlassNavItem(
-                  icon: Icons.calendar_today_outlined,
-                  selectedIcon: Icons.calendar_today_rounded,
-                  label: AppStrings.navCalendar,
                 ),
                 GlassNavItem(
                   icon: Icons.settings_outlined,

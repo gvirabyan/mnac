@@ -80,7 +80,7 @@ lib/
 ├── presentation/
 │   ├── language/language_picker_dialog.dart  # first-launch language picker (flag + name in itself); shown while languageChoicePendingProvider (fresh install)
 │   ├── shell/
-│   │   ├── main_shell.dart        # 5 tabs (extendBody) + app-wide listeners: milestone celebration + notif/widget sync (lifecycle); hides nav in immersive
+│   │   ├── main_shell.dart        # 4 tabs (extendBody) + app-wide listeners: milestone celebration + notif/widget sync (lifecycle); hides nav in immersive
 │   │   └── glass_nav_bar.dart     # custom glassmorphic floating bottom nav (blur + gradient, selected = accent pill w/ label)
 │   ├── home/
 │   │   ├── home_screen.dart      # empty-state OR countdown; greeting->switcher; bg = ACTIVE SOLDIER's photo (same source as avatar); wallpaper btn sets that photo; long-press => immersive (hide UI+navbar)
@@ -96,7 +96,7 @@ lib/
 │   │   └── widgets/photo_picker_tile.dart
 │   ├── statistics/               # statistics_screen + widgets/ (stat_tile, served_remaining_bar)
 │   ├── milestones/               # milestones_screen (add-own card heads the list), milestones_controller, milestone_celebration (confetti+haptics), custom_milestone_editor (bottom sheet: add/edit/delete user's own: title + date, stored on SoldierProfile.customMilestones, carried into ServiceProgress so list/calendar/notifs/celebration include them), milestone_text (displayTitle/displayMessage), widgets/milestone_card
-│   ├── calendar/                 # calendar_screen + widgets/ (service_calendar grid, calendar_legend)
+│   ├── calendar/                 # calendar_screen (opened from the diary's app bar) + widgets/ (service_calendar grid, calendar_legend)
 │   ├── diary/                    # diary tab: diary_screen (list), diary_editor_screen (autosaves; 1 photo free, 3 more per entry for a rewarded ad), diary_photo_screen; state in shared/state/diary_controller.dart; stored by data/repositories/diary_repository_impl.dart in <documents>/diary (photos excluded from Android cloud backup)
 │   ├── settings/
 │   │   ├── settings_screen.dart  # APP-LEVEL only: personalization, _NotificationsGroup, backup/restore/reset, about/feedback (no per-soldier items — soldiers managed from home switcher)
