@@ -10,13 +10,18 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/diary_entry.dart';
 import '../../domain/entities/soldier_profile.dart';
+import '../../services/pro_service.dart';
 import '../../services/rewarded_ad_service.dart';
+import '../pro/pro_sheet.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import 'diary_confirm.dart';
 import 'diary_photo_screen.dart';
 import 'diary_text.dart';
 import 'widgets/diary_photo.dart';
+
+/// The ways to add more photos than an entry has for free.
+enum _MorePhotos { ad, pro }
 
 /// Writes a new diary entry, or shows and edits [existing].
 ///
@@ -45,6 +50,11 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
   /// True while a photo is being picked or an ad is on its way.
   bool _busy = false;
   bool _deleted = false;
+
+  /// Photos an entry can have with an ad watched.
+  static const _adPhotos = DiaryEntry.freePhotos + DiaryEntry.extraPhotos;
+
+  int get _photoLimit => _entry.photoLimit(pro: ref.read(proProvider));
 
   DiaryEntry _newEntry() {
     final now = DateTime.now();
@@ -127,13 +137,10 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
     setState(() => _busy = true);
     final repo = ref.read(diaryRepositoryProvider);
     try {
-      if (_entry.photos.length >= _entry.photoLimit &&
-          !await _unlockExtraPhotos()) {
+      if (_entry.photos.length >= _photoLimit && !await _raisePhotoLimit()) {
         return;
       }
-      final picked = await _pickPhotos(
-        _entry.photoLimit - _entry.photos.length,
-      );
+      final picked = await _pickPhotos(_photoLimit - _entry.photos.length);
       if (picked.isEmpty) return;
       final names = [for (final photo in picked) await repo.addPhoto(photo.path)];
       if (!mounted) {
@@ -175,26 +182,44 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
     return photos.take(room).toList();
   }
 
-  /// Offers more photos for watching an ad. True when they are unlocked.
-  Future<bool> _unlockExtraPhotos() async {
-    final watch = await showDialog<bool>(
+  /// Offers more photos for watching an ad or, where it is sold, with Pro.
+  /// True when there is room for more.
+  Future<bool> _raisePhotoLimit() async {
+    if (_entry.extraPhotosUnlocked || _entry.photos.length >= _adPhotos) {
+      return await showProSheet(context) && mounted;
+    }
+    final choice = await showDialog<_MorePhotos>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppStrings.diaryMorePhotosTitle),
-        content: Text(AppStrings.diaryMorePhotosBody(DiaryEntry.extraPhotos)),
+        content: Text(
+          [
+            AppStrings.diaryMorePhotosBody(DiaryEntry.extraPhotos),
+            if (proAvailable)
+              AppStrings.diaryMorePhotosPro(DiaryEntry.proPhotos),
+          ].join('\n\n'),
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(context).pop(),
             child: Text(AppStrings.cancel),
           ),
+          if (proAvailable)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(_MorePhotos.pro),
+              child: Text(AppStrings.proShort),
+            ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () => Navigator.of(context).pop(_MorePhotos.ad),
             child: Text(AppStrings.diaryWatchAd),
           ),
         ],
       ),
     );
-    if (watch != true || !mounted) return false;
+    if (choice == null || !mounted) return false;
+    if (choice == _MorePhotos.pro) {
+      return await showProSheet(context) && mounted;
+    }
     // Someone who left while the ad was loading is not followed by it.
     final result = await ref.read(rewardedAdServiceProvider).show(
           stillWanted: () =>
@@ -234,7 +259,7 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final serviceDay = serviceDayText(widget.soldier, _entry.date);
-    const maxPhotos = DiaryEntry.freePhotos + DiaryEntry.extraPhotos;
+    final maxPhotos = proAvailable ? DiaryEntry.proPhotos : _adPhotos;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {

@@ -530,7 +530,59 @@ abstract final class AppStrings {
             '$count фото.',
         'Watch a short ad to add $count more photos to this entry.',
       );
+  static String diaryMorePhotosPro(int count) => _t(
+        'Pro-ով՝ մինչև $count լուսանկար, առանց գովազդի։',
+        'С Pro — до $count фото без рекламы.',
+        'With Pro: up to $count photos, no ads.',
+      );
   static String get diaryWatchAd => _t('Դիտել', 'Смотреть', 'Watch');
+
+  // Pro, the one-time purchase.
+  static String get proShort => 'Pro';
+  static String get proTitle =>
+      _t('Անջատել գովազդը', 'Убрать рекламу', 'Remove ads');
+  static String get proOwned =>
+      _t('Գովազդն անջատված է', 'Реклама отключена', 'Ads are off');
+  static String get proNoAds => _t(
+        'Հավելվածում գովազդ չի լինի',
+        'В приложении не будет рекламы',
+        'No ads in the app',
+      );
+  static String proPhotos(int count) => _t(
+        'Մինչև $count լուսանկար օրագրի ամեն գրառման մեջ',
+        'До $count фото в каждой записи дневника',
+        'Up to $count photos in every diary entry',
+      );
+  static String get proOnce => _t(
+        'Վճարում եք մեկ անգամ, գործում է ընդմիշտ',
+        'Платите один раз, действует навсегда',
+        'Pay once, keep it forever',
+      );
+  static String get proBuy => _t('Գնել', 'Купить', 'Buy');
+  static String get proRestore => _t(
+        'Վերականգնել գնումը',
+        'Восстановить покупку',
+        'Restore purchase',
+      );
+  static String get proNotFound => _t(
+        'Գնումը չի գտնվել։ Ստուգեք, որ մուտք եք գործել նույն Apple հաշիվը, '
+            'որով գնել եք։',
+        'Покупка не найдена. Проверьте, что вошли в тот же аккаунт Apple, с '
+            'которого покупали.',
+        'No purchase found. Check that you are signed in to the Apple account '
+            'you bought it with.',
+      );
+  static String get proPending => _t(
+        'Գնումը սպասում է հաստատման։ Գովազդը կանջատվի, երբ այն հաստատվի։',
+        'Покупка ждёт подтверждения. Реклама отключится, когда её подтвердят.',
+        'The purchase is waiting for approval. Ads will turn off once it is '
+            'approved.',
+      );
+  static String get proStoreUnavailable => _t(
+        'Չհաջողվեց կապվել App Store-ի հետ։ Փորձեք ավելի ուշ։',
+        'Не удалось связаться с App Store. Попробуйте позже.',
+        "Couldn't reach the App Store. Try again later.",
+      );
 
   // Settings.
   static String get settingsTitle =>

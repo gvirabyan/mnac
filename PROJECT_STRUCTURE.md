@@ -97,7 +97,8 @@ lib/
 │   ├── statistics/               # statistics_screen + widgets/ (stat_tile, served_remaining_bar)
 │   ├── milestones/               # milestones_screen (add-own card heads the list), milestones_controller, milestone_celebration (confetti+haptics), custom_milestone_editor (bottom sheet: add/edit/delete user's own: title + date, stored on SoldierProfile.customMilestones, carried into ServiceProgress so list/calendar/notifs/celebration include them), milestone_text (displayTitle/displayMessage), widgets/milestone_card
 │   ├── calendar/                 # calendar_screen (opened from the diary's app bar) + widgets/ (service_calendar grid, calendar_legend)
-│   ├── diary/                    # diary tab: diary_screen (list), diary_editor_screen (autosaves; 1 photo free, 3 more per entry for a rewarded ad), diary_photo_screen; state in shared/state/diary_controller.dart; stored by data/repositories/diary_repository_impl.dart in <documents>/diary (photos excluded from Android cloud backup)
+│   ├── diary/                    # diary tab: diary_screen (list), diary_editor_screen (autosaves; 1 photo free, 3 more per entry for a rewarded ad, 10 with Pro), diary_photo_screen; state in shared/state/diary_controller.dart; stored by data/repositories/diary_repository_impl.dart in <documents>/diary (photos excluded from Android cloud backup)
+│   ├── pro/pro_sheet.dart        # bottom sheet that sells/restores Pro; opened from settings, the diary's photo limit, and at most weekly after the launch ad
 │   ├── settings/
 │   │   ├── settings_screen.dart  # APP-LEVEL only: personalization, _NotificationsGroup, backup/restore/reset, about/feedback (no per-soldier items — soldiers managed from home switcher)
 │   │   ├── personalization_screen.dart  # app-level: theme/accent/font/animation only (photo+background are per-soldier, set in soldier form / home)
@@ -112,6 +113,7 @@ lib/
     ├── home_widget_service.dart  # writes countdown to Android home-screen widget via home_widget; sync() from MainShell._syncBackground
     ├── image_storage_service.dart # copy picked images into app docs dir
     ├── cartoon_avatar_service.dart # OpenAI image edit: photo -> cartoon soldier portrait (key in git-ignored core/config/secrets.dart; Codemagic writes it from OPENAI_API_KEY)
+    ├── pro_service.dart          # proProvider: Pro owned or not (one-time purchase `mnac_pro`, StoreKit); iOS only for now, see proAvailable
     ├── rewarded_ad_service.dart  # opt-in ad for a reward (extra diary photos); no ad available = reward given anyway
     └── widget_to_image.dart      # captureBoundaryToPng(): RepaintBoundary -> PNG in temp dir (for share card)
 

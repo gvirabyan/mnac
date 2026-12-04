@@ -17,6 +17,9 @@ class DiaryEntry {
   /// Photos added on top of [freePhotos] by watching an ad.
   static const int extraPhotos = 3;
 
+  /// Photos every entry can have with Pro, no ad needed.
+  static const int proPhotos = 10;
+
   final String id;
   final String soldierId;
 
@@ -32,7 +35,9 @@ class DiaryEntry {
   /// Whether an ad was watched for this entry's extra photos.
   final bool extraPhotosUnlocked;
 
-  int get photoLimit => freePhotos + (extraPhotosUnlocked ? extraPhotos : 0);
+  int photoLimit({required bool pro}) => pro
+      ? proPhotos
+      : freePhotos + (extraPhotosUnlocked ? extraPhotos : 0);
 
   bool get isEmpty => text.trim().isEmpty && photos.isEmpty;
 

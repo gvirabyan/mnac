@@ -12,7 +12,9 @@ import '../../core/l10n/app_language.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../services/notification_service.dart';
+import '../../services/pro_service.dart';
 import '../../services/push_service.dart';
+import '../pro/pro_sheet.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
@@ -124,6 +126,10 @@ class SettingsScreen extends ConsumerWidget {
           AppSizes.xxl + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          if (proAvailable) ...[
+            const _ProGroup(),
+            const SizedBox(height: AppSizes.lg),
+          ],
           const _LanguageGroup(),
           const SizedBox(height: AppSizes.lg),
           // The theme picker is hidden while the app is dark-only (see
@@ -181,6 +187,24 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Opens the Pro offer, or says that Pro is already bought.
+class _ProGroup extends ConsumerWidget {
+  const _ProGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = ref.watch(proProvider);
+    return _Group(children: [
+      SettingsTile(
+        icon: Icons.workspace_premium_outlined,
+        title: owned ? AppStrings.proOwned : AppStrings.proTitle,
+        onTap: owned ? null : () => showProSheet(context),
+        trailing: owned ? null : const _Chevron(),
+      ),
+    ]);
   }
 }
 

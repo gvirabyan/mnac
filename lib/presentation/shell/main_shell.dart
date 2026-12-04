@@ -10,6 +10,7 @@ import '../../services/app_update_service.dart';
 import '../../services/home_widget_service.dart';
 import '../../services/interstitial_ad_service.dart';
 import '../../services/notification_service.dart';
+import '../../services/pro_service.dart';
 import '../../services/push_service.dart';
 import '../../services/rate_app_service.dart';
 import '../diary/diary_screen.dart';
@@ -17,6 +18,7 @@ import '../home/home_controller.dart';
 import '../home/home_screen.dart';
 import '../milestones/milestone_celebration.dart';
 import '../milestones/milestones_controller.dart';
+import '../pro/pro_sheet.dart';
 import '../settings/settings_screen.dart';
 import '../shared/state/immersive_controller.dart';
 import '../shared/state/settings_controller.dart';
@@ -70,8 +72,8 @@ class _MainShellState extends ConsumerState<MainShell>
       // Cold-start only — deliberately not repeated on resume, so the ad
       // cadence tracks app opens rather than every foreground/background flip.
       // One thing on screen at a time: the day's milestone first, then the
-      // update offer, the ad a while after them, and the rating ask once
-      // the ad is closed. "Update" leaves the app for the store, so it is
+      // update offer, the ad a while after them, and the Pro offer or the
+      // rating ask once the ad is closed. "Update" leaves the app for the store, so it is
       // followed by nothing.
       final rating = ref.read(rateAppServiceProvider);
       final ads = ref.read(interstitialAdServiceProvider);
@@ -89,10 +91,12 @@ class _MainShellState extends ConsumerState<MainShell>
           await Future<void>.delayed(_adDelayAfterUpdateLater);
           if (!_stillHere) return;
         }
-        await ads.maybeShowOnLaunch();
+        final adShown = await ads.maybeShowOnLaunch();
         await launchRecorded;
         // Two dialogs in one launch are enough.
-        if (update == null) await _maybeAskForRating();
+        if (update != null) return;
+        if (adShown && await _maybeOfferPro()) return;
+        await _maybeAskForRating();
       });
     });
   }
@@ -264,6 +268,19 @@ class _MainShellState extends ConsumerState<MainShell>
       alreadyReached: alreadyReached,
     );
     _celebrating = false;
+  }
+
+  /// Offers Pro, once in a while, to someone who has just closed an ad. True
+  /// when it did.
+  Future<bool> _maybeOfferPro() async {
+    if (_celebratedThisLaunch || _celebrating || !mounted) return false;
+    final pro = ref.read(proProvider.notifier);
+    if (!pro.shouldOffer) return false;
+    // Nothing to offer while the store cannot sell it.
+    if (await pro.loadProduct() == null || !mounted) return false;
+    pro.markOffered();
+    await showProSheet(context);
+    return true;
   }
 
   /// Asks for a store rating when [RateAppService] says it is time.

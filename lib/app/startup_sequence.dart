@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +11,7 @@ import '../presentation/shared/state/settings_controller.dart';
 import '../services/ad_consent_service.dart';
 import '../services/interstitial_ad_service.dart';
 import '../services/notification_service.dart';
+import '../services/pro_service.dart';
 import '../services/push_service.dart';
 import '../services/rewarded_ad_service.dart';
 import '../services/tracking_consent_service.dart';
@@ -42,6 +45,10 @@ Future<void> runStartupSequence(WidgetRef ref) async {
   final interstitialAds = ref.read(interstitialAdServiceProvider);
   final rewardedAds = ref.read(rewardedAdServiceProvider);
   final settings = ref.read(settingsControllerProvider.notifier);
+
+  // Silent, and well before the launch ad: on a new phone this is what brings
+  // Pro back.
+  if (proAvailable) unawaited(ref.read(proProvider.notifier).restore());
 
   final tracking = await const TrackingConsentService().request();
   await _askForNotificationsOnce(prefs, notifications, settings);

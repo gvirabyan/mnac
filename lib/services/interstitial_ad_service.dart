@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/l10n/app_language.dart';
 import '../core/l10n/app_strings.dart';
+import 'pro_service.dart';
 
 /// Loads and shows full-screen interstitial ads on app open.
 ///
@@ -16,6 +17,8 @@ import '../core/l10n/app_strings.dart';
 ///   launches, for everyone, people who update included.
 /// - Everywhere else: the first [_newcomerAdFreeLaunches] launches, only for
 ///   people who install fresh; people who update see ads straight away.
+///
+/// Owners of Pro get no ads at all.
 ///
 /// The ad is preloaded ahead of time via [preload] so [maybeShowOnLaunch]
 /// can show it immediately, instead of stalling on a network load.
@@ -92,6 +95,9 @@ class InterstitialAdService {
   /// in AdMob.
   bool get _inAdFreeStart => _launchNumber <= _adFreeLaunches;
 
+  /// Read at each check: Pro can be bought or restored while an ad waits.
+  bool get _noAds => _inAdFreeStart || ProService.isOwned(_prefs);
+
   /// Floor on how soon after launch an ad may cover the app. Deliberately not
   /// as early as the ad could be shown: landing an interstitial on someone a
   /// second into the app reads as broken, so the launch is given room first.
@@ -145,7 +151,7 @@ class InterstitialAdService {
           '$_adFreeLaunches ad-free ones'); // TEMP
       return;
     }
-    if (_loading || _ad != null) return;
+    if (_noAds || _loading || _ad != null) return;
     _loading = true;
     _loadSettled = Completer<void>();
     final settled = _loadSettled!;
@@ -205,10 +211,10 @@ class InterstitialAdService {
   /// If this launch lands on the cadence, is past the ad-free start, and a
   /// preloaded ad is ready, shows it. Best-effort: never throws — a missing
   /// or unready ad just means no ad this launch. When an ad is shown, the
-  /// future completes only after it is closed.
-  Future<void> maybeShowOnLaunch() async {
-    if (_inAdFreeStart) return;
-    if (_launchNumber % _showEveryNLaunches != 0) return;
+  /// future completes only after it is closed. True when one was shown.
+  Future<bool> maybeShowOnLaunch() async {
+    if (_noAds) return false;
+    if (_launchNumber % _showEveryNLaunches != 0) return false;
 
     // Only what is left of it: time spent on the day's milestone dialog,
     // shown first, already counts.
@@ -224,14 +230,14 @@ class InterstitialAdService {
       // Either the load failed outright or it outran [_maxWait]. Said out loud
       // so an empty launch reads as "nothing was ready" rather than leaving it
       // ambiguous whether the ad code ran at all.
-      return;
+      return false;
     }
     _ad = null;
     // Checked again: a switch to Armenian on Android during the launch delay
     // can put this launch back inside the longer ad-free start.
-    if (_inAdFreeStart) {
+    if (_noAds) {
       ad.dispose();
-      return;
+      return false;
     }
 
     // No preload for a next ad here: one ad per launch, and the next launch
@@ -242,19 +248,19 @@ class InterstitialAdService {
     // Completes only once the ad has left the screen. `show()` itself returns
     // as soon as the ad is presented, and the caller's dialogs (milestone,
     // rating) would then land on top of the ad instead of after it.
-    final gone = Completer<void>();
+    final gone = Completer<bool>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
-        if (!gone.isCompleted) gone.complete();
+        if (!gone.isCompleted) gone.complete(true);
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
-        if (!gone.isCompleted) gone.complete();
+        if (!gone.isCompleted) gone.complete(false);
       },
     );
     await ad.show();
-    await gone.future;
+    return gone.future;
   }
 
   void dispose() {
