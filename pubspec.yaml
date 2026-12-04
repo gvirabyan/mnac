@@ -84,6 +84,9 @@ dependencies:
   # Google Play's in-app updates (Android only), behind the update dialog;
   # 5.x needs Flutter 3.44.
   in_app_update: ^4.2.5
+  # The backup file: zip, and picking it to restore.
+  archive: ^4.0.9
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:

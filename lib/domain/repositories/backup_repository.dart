@@ -1,16 +1,13 @@
-/// Contract for exporting/importing all app data as a portable JSON document,
-/// and for reading/writing that document to a local file. Implemented in data.
+/// Contract for saving all app data to a single file and reading it back.
+/// Implemented in data.
 abstract interface class BackupRepository {
-  /// Serializes the current profile + settings into a JSON string.
-  Future<String> exportJson();
-
-  /// Restores profile + settings from a JSON string. Throws on invalid input.
-  Future<void> importJson(String json);
-
-  /// Writes a backup file to local storage and returns its path.
+  /// Writes a backup file, ready to be shared, and returns its path.
   Future<String> writeBackupFile();
 
-  /// Reads a previously written backup file, returning its JSON, or null if the
-  /// user cancelled selection.
-  Future<String?> readBackupFile();
+  /// Lets the user pick a backup file and returns its path, or null if they
+  /// cancelled.
+  Future<String?> pickBackupFile();
+
+  /// Restores the data in the backup at [path]. Throws if it is not one.
+  Future<void> restoreBackupFile(String path);
 }

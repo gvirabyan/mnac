@@ -1,0 +1,57 @@
+/// One note in the diary kept for a soldier: text and photos for a day.
+class DiaryEntry {
+  const DiaryEntry({
+    required this.id,
+    required this.soldierId,
+    required this.date,
+    required this.createdAt,
+    required this.updatedAt,
+    this.text = '',
+    this.photos = const [],
+    this.extraPhotosUnlocked = false,
+  });
+
+  /// Photos every entry can have.
+  static const int freePhotos = 1;
+
+  /// Photos added on top of [freePhotos] by watching an ad.
+  static const int extraPhotos = 3;
+
+  final String id;
+  final String soldierId;
+
+  /// The day the entry is about, at local midnight.
+  final DateTime date;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String text;
+
+  /// File names inside the diary's photo folder, in the order added.
+  final List<String> photos;
+
+  /// Whether an ad was watched for this entry's extra photos.
+  final bool extraPhotosUnlocked;
+
+  int get photoLimit => freePhotos + (extraPhotosUnlocked ? extraPhotos : 0);
+
+  bool get isEmpty => text.trim().isEmpty && photos.isEmpty;
+
+  DiaryEntry copyWith({
+    DateTime? date,
+    DateTime? updatedAt,
+    String? text,
+    List<String>? photos,
+    bool? extraPhotosUnlocked,
+  }) {
+    return DiaryEntry(
+      id: id,
+      soldierId: soldierId,
+      date: date ?? this.date,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      text: text ?? this.text,
+      photos: photos ?? this.photos,
+      extraPhotosUnlocked: extraPhotosUnlocked ?? this.extraPhotosUnlocked,
+    );
+  }
+}

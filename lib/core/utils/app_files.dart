@@ -13,6 +13,9 @@ abstract final class AppFiles {
 
   static String? _documentsDir;
 
+  /// The app's documents directory; null before [init].
+  static String? get documentsDir => _documentsDir;
+
   /// Must run before stored settings and soldiers are loaded. Tests pass
   /// [documentsDir] instead of asking the platform.
   static Future<void> init({String? documentsDir}) async {

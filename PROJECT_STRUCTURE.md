@@ -28,6 +28,7 @@
 | Share-as-image card (design / flow) | `lib/presentation/share/` (`share_card.dart` visuals, `share_card_screen.dart` preview+share), capture util `lib/services/widget_to_image.dart` |
 | Bottom-nav / app-wide listeners (celebration, notif sync) | `lib/presentation/shell/main_shell.dart` |
 | Scheduled broadcast pushes + push history (server) | `functions/index.js`, `firestore.rules`, `firestore.indexes.json`, topic in `functions/.env` |
+| Diary (entries, photos, photo limits) | `lib/presentation/diary/`, limits in `domain/entities/diary_entry.dart`, rewarded ad units in `services/rewarded_ad_service.dart` |
 | Push history (app side) | screen `presentation/announcements/announcements_screen.dart`, bell `_AnnouncementsButton` in `home_screen.dart`, state `presentation/shared/state/announcements_provider.dart` |
 
 ---
@@ -79,7 +80,7 @@ lib/
 ├── presentation/
 │   ├── language/language_picker_dialog.dart  # first-launch language picker (flag + name in itself); shown while languageChoicePendingProvider (fresh install)
 │   ├── shell/
-│   │   ├── main_shell.dart        # 4 tabs (extendBody) + app-wide listeners: milestone celebration + notif/widget sync (lifecycle); hides nav in immersive
+│   │   ├── main_shell.dart        # 5 tabs (extendBody) + app-wide listeners: milestone celebration + notif/widget sync (lifecycle); hides nav in immersive
 │   │   └── glass_nav_bar.dart     # custom glassmorphic floating bottom nav (blur + gradient, selected = accent pill w/ label)
 │   ├── home/
 │   │   ├── home_screen.dart      # empty-state OR countdown; greeting->switcher; bg = ACTIVE SOLDIER's photo (same source as avatar); wallpaper btn sets that photo; long-press => immersive (hide UI+navbar)
@@ -96,6 +97,7 @@ lib/
 │   ├── statistics/               # statistics_screen + widgets/ (stat_tile, served_remaining_bar)
 │   ├── milestones/               # milestones_screen (add-own card heads the list), milestones_controller, milestone_celebration (confetti+haptics), custom_milestone_editor (bottom sheet: add/edit/delete user's own: title + date, stored on SoldierProfile.customMilestones, carried into ServiceProgress so list/calendar/notifs/celebration include them), milestone_text (displayTitle/displayMessage), widgets/milestone_card
 │   ├── calendar/                 # calendar_screen + widgets/ (service_calendar grid, calendar_legend)
+│   ├── diary/                    # diary tab: diary_screen (list), diary_editor_screen (autosaves; 1 photo free, 3 more per entry for a rewarded ad), diary_photo_screen; state in shared/state/diary_controller.dart; stored by data/repositories/diary_repository_impl.dart in <documents>/diary (photos excluded from Android cloud backup)
 │   ├── settings/
 │   │   ├── settings_screen.dart  # APP-LEVEL only: personalization, _NotificationsGroup, backup/restore/reset, about/feedback (no per-soldier items — soldiers managed from home switcher)
 │   │   ├── personalization_screen.dart  # app-level: theme/accent/font/animation only (photo+background are per-soldier, set in soldier form / home)
@@ -110,6 +112,7 @@ lib/
     ├── home_widget_service.dart  # writes countdown to Android home-screen widget via home_widget; sync() from MainShell._syncBackground
     ├── image_storage_service.dart # copy picked images into app docs dir
     ├── cartoon_avatar_service.dart # OpenAI image edit: photo -> cartoon soldier portrait (key in git-ignored core/config/secrets.dart; Codemagic writes it from OPENAI_API_KEY)
+    ├── rewarded_ad_service.dart  # opt-in ad for a reward (extra diary photos); no ad available = reward given anyway
     └── widget_to_image.dart      # captureBoundaryToPng(): RepaintBoundary -> PNG in temp dir (for share card)
 
 functions/index.js   # Cloud Function, every 5 min: announcements with status "scheduled" & sendAt<=now -> FCM topic (PUSH_TOPIC in functions/.env) -> status "sent"; >6h late -> "expired". Optional `audience: "hy"|"ru"|"en"` sends to that language's topic only and ends as status "sent_<lang>", listed only by that language

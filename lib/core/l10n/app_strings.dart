@@ -48,6 +48,7 @@ abstract final class AppStrings {
   static String get navHome => _t('Գլխավոր', 'Главная', 'Home');
   static String get navStats =>
       _t('Վիճակագրություն', 'Статистика', 'Statistics');
+  static String get navDiary => _t('Օրագիր', 'Дневник', 'Diary');
   static String get navCalendar => _t('Օրացույց', 'Календарь', 'Calendar');
   static String get navSettings => _t('Կարգավորումներ', 'Настройки', 'Settings');
 
@@ -199,9 +200,9 @@ abstract final class AppStrings {
   static String get soldierDeleteTitle =>
       _t('Ջնջե՞լ զինվորին', 'Удалить солдата?', 'Delete this soldier?');
   static String get soldierDeleteBody => _t(
-        'Այս զինվորի տվյալները կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։',
-        'Данные этого солдата будут удалены с устройства. Это действие нельзя отменить.',
-        "This soldier's details will be deleted from this device. This can't be undone.",
+        'Այս զինվորի տվյալներն ու օրագիրը կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։',
+        'Данные и дневник этого солдата будут удалены с устройства. Это действие нельзя отменить.',
+        "This soldier's details and diary will be deleted from this device. This can't be undone.",
       );
 
   // Statistics.
@@ -498,6 +499,38 @@ abstract final class AppStrings {
   static String get calendarMilestone =>
       _t('Նվաճում', 'Достижение', 'Achievement');
   static String get calendarLegend => _t('Նշանակումներ', 'Обозначения', 'Legend');
+
+  // Diary.
+  static String get diaryWrite => _t('Նոր գրառում', 'Новая запись', 'New entry');
+  static String get diaryWriteHint => _t(
+        'Ի՞նչ կուզես պատմել այսօր',
+        'Что хочешь рассказать сегодня?',
+        'What would you like to tell today?',
+      );
+  static String get diaryEmpty => _t(
+        'Գրառումներն ու լուսանկարները մնում են այս հեռախոսում։ Որ չկորցնես, '
+            'պահպանիր պատճենը․ Կարգավորումներ → Պահուստավորում։',
+        'Записи и фото остаются на этом телефоне. Чтобы не потерять их, '
+            'сохраняй копию: Настройки → Резервная копия.',
+        'Entries and photos stay on this phone. To keep them safe, save a '
+            'copy: Settings → Backup.',
+      );
+  static String get diaryTextHint =>
+      _t('Գրիր այստեղ…', 'Пиши здесь…', 'Write here…');
+  static String get diaryDeleteTitle =>
+      _t('Ջնջե՞լ գրառումը', 'Удалить запись?', 'Delete this entry?');
+  static String get diaryPhotoDeleteTitle =>
+      _t('Ջնջե՞լ լուսանկարը', 'Удалить фото?', 'Delete this photo?');
+  static String get diaryMorePhotosTitle =>
+      _t('Ավելի շատ լուսանկար', 'Больше фото', 'More photos');
+  static String diaryMorePhotosBody(int count) => _t(
+        'Դիտիր կարճ գովազդ, և այս գրառմանը կկարողանաս ավելացնել ևս $count '
+            'լուսանկար։',
+        'Посмотри короткую рекламу, и к этой записи можно будет добавить ещё '
+            '$count фото.',
+        'Watch a short ad to add $count more photos to this entry.',
+      );
+  static String get diaryWatchAd => _t('Դիտել', 'Смотреть', 'Watch');
 
   // Settings.
   static String get settingsTitle =>

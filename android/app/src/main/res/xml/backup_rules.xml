@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cloud backup up to Android 11. Diary photos stay out: past 25 MB Android
+     stops backing up the app altogether, soldiers and diary text included. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/diary/photos" />
+</full-backup-content>

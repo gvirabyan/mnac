@@ -8,6 +8,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../domain/entities/soldier_profile.dart';
+import '../shared/state/diary_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../soldier_form/soldier_form_screen.dart';
 
@@ -106,6 +107,7 @@ class _SoldierRow extends ConsumerWidget {
       ),
     );
     if (confirmed == true) {
+      ref.read(diaryControllerProvider.notifier).deleteForSoldier(soldier.id);
       await ref.read(soldiersControllerProvider.notifier).delete(soldier.id);
     }
   }

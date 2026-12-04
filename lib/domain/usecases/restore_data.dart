@@ -9,9 +9,9 @@ class RestoreData {
   /// Returns [Success] with true if restored, false if the user cancelled.
   Future<Result<bool>> call() async {
     try {
-      final json = await _repository.readBackupFile();
-      if (json == null) return const Success(false);
-      await _repository.importJson(json);
+      final path = await _repository.pickBackupFile();
+      if (path == null) return const Success(false);
+      await _repository.restoreBackupFile(path);
       return const Success(true);
     } catch (_) {
       return const Failure('restore_failed');

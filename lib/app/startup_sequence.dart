@@ -10,6 +10,7 @@ import '../services/ad_consent_service.dart';
 import '../services/interstitial_ad_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_service.dart';
+import '../services/rewarded_ad_service.dart';
 import '../services/tracking_consent_service.dart';
 
 /// Marks that the one-and-only notification permission prompt has been shown.
@@ -39,6 +40,7 @@ Future<void> runStartupSequence(WidgetRef ref) async {
   final notifications = ref.read(notificationServiceProvider);
   final push = ref.read(pushServiceProvider);
   final interstitialAds = ref.read(interstitialAdServiceProvider);
+  final rewardedAds = ref.read(rewardedAdServiceProvider);
   final settings = ref.read(settingsControllerProvider.notifier);
 
   final tracking = await const TrackingConsentService().request();
@@ -71,6 +73,7 @@ Future<void> runStartupSequence(WidgetRef ref) async {
       e.value.state == AdapterInitializationState.ready);
   debugPrint('[ADS] Meta adapter: ${metaStarted ? 'ready' : 'NOT ready'}');
   interstitialAds.setPersonalisedAds(personalised: personalised);
+  rewardedAds.setPersonalisedAds(personalised: personalised);
   interstitialAds.preload();
 
   await push.ensureSubscribed();

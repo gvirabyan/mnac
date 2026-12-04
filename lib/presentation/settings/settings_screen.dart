@@ -13,6 +13,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../services/notification_service.dart';
 import '../../services/push_service.dart';
+import '../shared/state/diary_controller.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../shared/state/theme_providers.dart' show kDarkOnly;
@@ -57,7 +58,8 @@ class SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     await result.fold(
       (restored) async {
-        if (!restored) return; // no backup file present
+        if (!restored) return; // no file picked
+        ref.read(diaryControllerProvider.notifier).reload();
         await ref.read(soldiersControllerProvider.notifier).reload();
         await ref.read(settingsControllerProvider.notifier).reload();
         if (context.mounted) _snack(context, AppStrings.restoreDone);
@@ -89,6 +91,7 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true) return;
     await ref.read(settingsControllerProvider.notifier).resetToDefaults();
+    ref.read(diaryControllerProvider.notifier).clearAll();
     await ref.read(soldiersControllerProvider.notifier).clearAll();
     // RootGate switches to onboarding automatically.
   }

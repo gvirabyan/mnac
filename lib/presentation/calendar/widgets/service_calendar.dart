@@ -8,7 +8,8 @@ import '../../../core/utils/date_utils.dart';
 enum _DayKind { none, withinService, start, today, discharge, milestone }
 
 /// A single-month calendar grid that highlights the start, today, discharge,
-/// and milestone days. Monday-first.
+/// and milestone days, with a dot on days written about in the diary.
+/// Monday-first.
 class ServiceCalendar extends StatelessWidget {
   const ServiceCalendar({
     super.key,
@@ -16,6 +17,7 @@ class ServiceCalendar extends StatelessWidget {
     required this.start,
     required this.discharge,
     required this.milestoneDays,
+    this.diaryDays = const {},
   });
 
   /// Any date within the month to display.
@@ -25,6 +27,9 @@ class ServiceCalendar extends StatelessWidget {
 
   /// Set of milestone dates, normalized to midnight.
   final Set<DateTime> milestoneDays;
+
+  /// Days with a diary entry, normalized to midnight.
+  final Set<DateTime> diaryDays;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +56,7 @@ class ServiceCalendar extends StatelessWidget {
             startDay: startDay,
             dischargeDay: dischargeDay,
           ),
+          hasEntry: diaryDays.contains(DateTime(month.year, month.month, day)),
         ),
     ];
 
@@ -82,9 +88,14 @@ class ServiceCalendar extends StatelessWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({required this.day, required this.kind});
+  const _DayCell({
+    required this.day,
+    required this.kind,
+    required this.hasEntry,
+  });
   final int day;
   final _DayKind kind;
+  final bool hasEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -126,13 +137,29 @@ class _DayCell extends StatelessWidget {
         shape: BoxShape.circle,
         border: border == null ? null : Border.all(color: border, width: 2),
       ),
-      alignment: Alignment.center,
-      child: Text(
-        '$day',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: textColor,
-          fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-        ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Text(
+            '$day',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: textColor,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+          if (hasEntry)
+            Positioned(
+              bottom: 4,
+              child: Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: textColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

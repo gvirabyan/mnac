@@ -10,7 +10,8 @@ class CalendarLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final scheme = Theme.of(context).colorScheme;
+    final accent = scheme.primary;
     return Wrap(
       spacing: AppSizes.lg,
       runSpacing: AppSizes.sm,
@@ -19,15 +20,25 @@ class CalendarLegend extends StatelessWidget {
         _LegendItem(color: accent, label: AppStrings.calendarToday),
         _LegendItem(color: AppColors.success, label: AppStrings.calendarDischarge),
         _LegendItem(color: AppColors.flagRed, label: AppStrings.calendarMilestone),
+        _LegendItem(
+          color: scheme.onSurface,
+          label: AppStrings.navDiary,
+          size: 5,
+        ),
       ],
     );
   }
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.color, required this.label});
+  const _LegendItem({
+    required this.color,
+    required this.label,
+    this.size = 12,
+  });
   final Color color;
   final String label;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +46,8 @@ class _LegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: size,
+          height: size,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: AppSizes.xs),

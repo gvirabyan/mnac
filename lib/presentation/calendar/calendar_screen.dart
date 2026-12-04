@@ -5,6 +5,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/utils/date_utils.dart';
+import '../shared/state/diary_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/empty_state.dart';
 import '../shared/widgets/glass_card.dart';
@@ -73,6 +74,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     start: profile.serviceStart,
                     discharge: profile.dischargeDate,
                     milestoneDays: milestoneDays,
+                    diaryDays: ref.watch(diaryDaysProvider),
                   ),
                 ),
                 const SizedBox(height: AppSizes.lg),

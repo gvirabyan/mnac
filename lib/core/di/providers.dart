@@ -8,12 +8,14 @@ import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../../data/repositories/announcements_repository_impl.dart';
 import '../../data/repositories/backup_repository_impl.dart';
+import '../../data/repositories/diary_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
 import '../../data/repositories/song_catalog_repository_impl.dart';
 import '../../data/repositories/song_of_the_day_repository_impl.dart';
 import '../../data/repositories/soldiers_repository_impl.dart';
 import '../../domain/repositories/announcements_repository.dart';
 import '../../domain/repositories/backup_repository.dart';
+import '../../domain/repositories/diary_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/song_repository.dart';
 import '../../domain/repositories/soldiers_repository.dart';
@@ -21,6 +23,7 @@ import '../../domain/usecases/backup_data.dart';
 import '../../domain/usecases/compute_milestones.dart';
 import '../../domain/usecases/compute_service_progress.dart';
 import '../../domain/usecases/restore_data.dart';
+import '../utils/app_files.dart';
 
 /// Composition root: wires data sources, repositories, and use cases as
 /// Riverpod providers.
@@ -64,8 +67,15 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepositoryImpl(ref.watch(localPrefsDataSourceProvider)),
 );
 
+final diaryRepositoryProvider = Provider<DiaryRepository>(
+  (ref) => DiaryRepositoryImpl(AppFiles.documentsDir),
+);
+
 final backupRepositoryProvider = Provider<BackupRepository>(
-  (ref) => BackupRepositoryImpl(ref.watch(localPrefsDataSourceProvider)),
+  (ref) => BackupRepositoryImpl(
+    ref.watch(localPrefsDataSourceProvider),
+    ref.watch(diaryRepositoryProvider),
+  ),
 );
 
 /// Broadcast push history, read from Firestore and saved on the phone.
