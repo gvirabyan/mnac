@@ -570,7 +570,7 @@ class _CountdownHero extends ConsumerWidget {
               if (!progress.isComplete && progress.hasStarted) ...[
                 const SizedBox(height: AppSizes.xxs),
                 Text(
-                  AppStrings.homeDaysPassed(progress.daysServed),
+                  AppStrings.homeDaysLeft(progress.daysRemaining),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontFeatures: tabular,

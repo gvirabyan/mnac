@@ -141,10 +141,10 @@ abstract final class AppStrings {
       _t('ԱՆՑԱՎ · ՇԱԲԱԹՆԵՐՈՎ', 'ПРОШЛО · В НЕДЕЛЯХ', 'PASSED · IN WEEKS');
   static String get homeElapsedMonthsTitle =>
       _t('ԱՆՑԱՎ · ԱՄԻՍՆԵՐՈՎ', 'ПРОШЛО · В МЕСЯЦАХ', 'PASSED · IN MONTHS');
-  static String homeDaysPassed(int days) => _t(
-        'Անցել է $days օր',
-        'Прошло дней: $days',
-        '$days days passed',
+  static String homeDaysLeft(int days) => _t(
+        'Մնացել է $days օր',
+        'Осталось дней: $days',
+        '$days days left',
       );
   static String get homeCompleted => _t('Ավարտված է', 'Завершено', 'Completed');
   static String get homeProgress => _t('Առաջընթաց', 'Прогресс', 'Progress');
