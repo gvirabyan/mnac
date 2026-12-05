@@ -3,7 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>en</string>
+	<!-- The app's languages; iOS picks the permission texts in
+	     <lang>.lproj/InfoPlist.strings by the phone's language. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>hy</string>
+		<string>ru</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Mnac</string>
 	<key>CFBundleExecutable</key>
@@ -50,9 +58,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Shown in the App Tracking Transparency prompt raised before the Mobile
-	     Ads SDK initializes. Armenian, to match the app's only locale. -->
+	     Ads SDK initializes. English here; the hy, ru and en texts are in
+	     <lang>.lproj/InfoPlist.strings, so the prompt is in one language
+	     (App Review 4.0, 2026-12). -->
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Ձեր թույլտվությունը թույլ կտա ցուցադրել ավելի համապատասխան գովազդ:</string>
+	<string>Your permission lets us show you more relevant ads.</string>
 	<!-- Firebase Analytics starts with every advertising-side signal off, so a
 	     launch cut short before the ATT answer arrives cannot track.
 	     `AdConsentService` turns them back on only if tracking is authorised.
