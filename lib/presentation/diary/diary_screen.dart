@@ -164,7 +164,7 @@ class _EntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final serviceDay = serviceDayText(soldier, entry.date);
-    final photos = entry.photos;
+    final photos = DiaryEntry.photosEnabled ? entry.photos : const <String>[];
 
     return QuietCard(
       onTap: onTap,

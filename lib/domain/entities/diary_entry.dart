@@ -11,6 +11,11 @@ class DiaryEntry {
     this.extraPhotosUnlocked = false,
   });
 
+  /// Whether the app shows diary photos. Off for now, while the owner works
+  /// out how photo limits should go with Pro; entries keep their photos, and
+  /// setting this back to true brings everything back.
+  static const bool photosEnabled = false;
+
   /// Photos every entry can have.
   static const int freePhotos = 1;
 

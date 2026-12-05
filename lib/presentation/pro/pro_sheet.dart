@@ -119,7 +119,8 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
           Text(AppStrings.proTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSizes.md),
           _Benefit(AppStrings.proNoAds),
-          _Benefit(AppStrings.proPhotos(DiaryEntry.proPhotos)),
+          if (DiaryEntry.photosEnabled)
+            _Benefit(AppStrings.proPhotos(DiaryEntry.proPhotos)),
           if (_message case final message?) ...[
             const SizedBox(height: AppSizes.sm),
             Text(message, style: theme.textTheme.bodyMedium),

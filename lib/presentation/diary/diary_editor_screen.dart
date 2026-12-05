@@ -326,33 +326,34 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
                   ),
                 ),
               ),
-              SizedBox(
-                height: 96,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSizes.screenPadding,
-                    AppSizes.xs,
-                    AppSizes.screenPadding,
-                    AppSizes.md,
-                  ),
-                  children: [
-                    for (final name in _entry.photos)
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSizes.xs),
-                        child: GestureDetector(
-                          onTap: () => _openPhoto(name),
-                          child: SizedBox.square(
-                            dimension: 72,
-                            child: DiaryPhoto(name: name),
+              if (DiaryEntry.photosEnabled)
+                SizedBox(
+                  height: 96,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.screenPadding,
+                      AppSizes.xs,
+                      AppSizes.screenPadding,
+                      AppSizes.md,
+                    ),
+                    children: [
+                      for (final name in _entry.photos)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSizes.xs),
+                          child: GestureDetector(
+                            onTap: () => _openPhoto(name),
+                            child: SizedBox.square(
+                              dimension: 72,
+                              child: DiaryPhoto(name: name),
+                            ),
                           ),
                         ),
-                      ),
-                    if (_entry.photos.length < maxPhotos)
-                      _AddPhotoTile(busy: _busy, onTap: _addPhotos),
-                  ],
+                      if (_entry.photos.length < maxPhotos)
+                        _AddPhotoTile(busy: _busy, onTap: _addPhotos),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
