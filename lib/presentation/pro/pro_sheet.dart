@@ -6,8 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_gradients.dart';
 import '../../domain/entities/diary_entry.dart';
 import '../../services/pro_service.dart';
+import '../shared/widgets/gradient_button.dart';
 
 /// Apple's standard terms, which apply to apps without their own.
 final _termsUrl = Uri.parse(
@@ -137,9 +139,11 @@ class _ProSheetState extends ConsumerState<_ProSheet> {
               ),
             ),
           for (final plan in _plans) ...[
-            FilledButton(
+            // In the app's sunset: buying is the one thing this sheet is for.
+            GradientButton(
+              gradient: AppGradients.sunset,
+              label: _label(plan),
               onPressed: _busy ? null : () => _buy(plan),
-              child: Text(_label(plan)),
             ),
             const SizedBox(height: AppSizes.sm),
           ],

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../app/router/app_router.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_gradients.dart';
 import '../../core/utils/duration_breakdown.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/soldier_profile.dart';
@@ -240,10 +241,24 @@ class _AnnouncementsButton extends ConsumerWidget {
     final hasUnread = ref.watch(hasUnreadAnnouncementsProvider);
     return IconButton(
       tooltip: AppStrings.announcementsTitle,
-      icon: Badge(
-        isLabelVisible: hasUnread,
-        smallSize: 8,
-        child: const Icon(Icons.notifications_none_rounded),
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.notifications_none_rounded),
+          // The unread dot, in the app's sunset rather than flat red.
+          if (hasUnread)
+            const Positioned(
+              top: -1,
+              right: -1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppGradients.sunset,
+                ),
+                child: SizedBox.square(dimension: 9),
+              ),
+            ),
+        ],
       ),
       onPressed: () => Navigator.of(context).push(
         appPageRoute(const AnnouncementsScreen()),

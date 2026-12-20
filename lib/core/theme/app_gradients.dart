@@ -30,6 +30,34 @@ abstract final class AppGradients {
         ],
       );
 
+  /// The app's own sunset — violet through pink and coral into the apricot
+  /// accent — for the few places that should stand out: buying Pro, the
+  /// unread dot on the bell, a reached milestone. Close to Instagram's
+  /// gradient in spirit, but not it: that one stays for Instagram itself.
+  static const LinearGradient sunset = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      Color(0xFF8A3FD1),
+      Color(0xFFD63384),
+      Color(0xFFF0643C),
+      AppColors.apricot,
+    ],
+  );
+
+  /// Instagram's own gradient, only for things that lead into Instagram.
+  static const LinearGradient instagram = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      Color(0xFF833AB4),
+      Color(0xFFC13584),
+      Color(0xFFE1306C),
+      Color(0xFFFD1D1D),
+      Color(0xFFF77737),
+    ],
+  );
+
   /// Sweep used by the circular countdown progress arc.
   static SweepGradient countdownSweep(Color accent) => SweepGradient(
         startAngle: 0,

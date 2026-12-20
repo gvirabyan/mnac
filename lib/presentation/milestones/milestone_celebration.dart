@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/router/app_router.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_gradients.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/milestone.dart';
 import 'milestone_text.dart';
@@ -165,12 +166,17 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
                     ),
                   ),
                   const SizedBox(height: AppSizes.sm),
-                  Text(
-                    widget.milestone.displayTitle,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w700,
+                  // The milestone's name in the app's sunset: the one line
+                  // of the dialog that is the news.
+                  ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: AppGradients.sunset.createShader,
+                    child: Text(
+                      widget.milestone.displayTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSizes.sm),
