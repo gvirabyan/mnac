@@ -17,7 +17,7 @@ abstract final class AppGradients {
   static const LinearGradient darkBackground = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [AppColors.surfaceDark, AppColors.charcoalDeep],
+    colors: [AppColors.nightTop, AppColors.charcoalDeep],
   );
 
   /// A subtle glow built from an accent color, for hero cards.

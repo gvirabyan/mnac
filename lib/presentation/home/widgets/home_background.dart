@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/theme/app_colors.dart';
 
 /// Full-bleed home background.
 ///
@@ -59,9 +60,10 @@ class HomeBackground extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
+                      // In the night's own warm brown, not flat black.
                       colors: [
-                        Colors.black.withValues(alpha: 0.20),
-                        Colors.black.withValues(alpha: 0.48),
+                        AppColors.surfaceDark.withValues(alpha: 0.30),
+                        AppColors.surfaceDark.withValues(alpha: 0.60),
                       ],
                     ),
                   ),
@@ -77,8 +79,8 @@ class HomeBackground extends StatelessWidget {
                       center: const Alignment(0, -0.4),
                       radius: 0.85,
                       colors: [
-                        Colors.black.withValues(alpha: 0.45),
-                        Colors.black.withValues(alpha: 0.0),
+                        AppColors.surfaceDark.withValues(alpha: 0.50),
+                        AppColors.surfaceDark.withValues(alpha: 0.0),
                       ],
                     ),
                   ),

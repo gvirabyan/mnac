@@ -46,6 +46,24 @@ class GradientScaffold extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // The window's light from above: a soft glow of the accent at
+            // the top of the screen, fading out by its middle.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -1.2),
+                  radius: 1.1,
+                  colors: [
+                    Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: isDark ? 0.16 : 0.12),
+                    Theme.of(context).colorScheme.primary.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 0.6],
+                ),
+              ),
+            ),
             if (hasImage)
               Opacity(
                 opacity: isDark ? 0.18 : 0.12,

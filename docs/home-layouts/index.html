@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mnac — главный экран: 3 варианта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@600;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#17120E; --card:#241C16; --text:#F4EADB; --text2:#B7A792; --accent:#F2A900;
+    --onButton:#1B140C; --line:#3A2F25;
+    --accentSoft:#F2A90029; --track:#F2A90024; --glass:rgba(255,255,255,.07); --glassLine:rgba(255,255,255,.09);
+    --page:#0f0d0b; --pageMuted:#a39887; --pageLine:#2b2620;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text);
+         font-family:"Noto Sans Armenian","Noto Sans",system-ui,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-family:"Noto Serif Armenian","Noto Serif",serif; font-size:34px; margin:0 0 8px; }
+  .lead { color:var(--pageMuted); max-width:780px; line-height:1.5; margin:0 0 32px; }
+  h2 { font-family:"Noto Serif Armenian","Noto Serif",serif; font-size:24px; margin:48px 0 12px; }
+  table.plan { width:100%; border-collapse:collapse; font-size:14px; line-height:1.45; }
+  table.plan th, table.plan td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--pageLine); vertical-align:top; }
+  table.plan th { color:var(--pageMuted); font-weight:600; font-size:13px; }
+  .v { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .keep { background:#4FB87A24; color:#7FD3A2; } .shrink { background:#F2A90024; color:#F2C04D; }
+  .merge { background:#7FA7F224; color:#A9C3F5; } .move { background:#C9A2F224; color:#D7BCF5; }
+  .drop { background:#F0625A24; color:#F59791; }
+  .grid { display:grid; grid-template-columns:repeat(3, 300px); gap:40px; justify-content:center; margin-top:16px; }
+  @media (max-width:1060px){ .grid { grid-template-columns:300px; } }
+  .vt { font-family:"Noto Serif Armenian","Noto Serif",serif; font-size:20px; margin:0 0 4px; }
+  .vd { color:var(--pageMuted); font-size:13.5px; line-height:1.5; margin:0 0 14px; min-height:120px; }
+
+  .phone { width:300px; height:640px; border-radius:38px; overflow:hidden; position:relative;
+           box-shadow:0 20px 50px rgba(0,0,0,.4); border:6px solid #000; }
+  .photo { position:absolute; inset:0; background:url("../../assets/images/background.jpg") center/cover; }
+  .scrim { position:absolute; inset:0; }
+  .status { position:relative; z-index:2; height:28px; display:flex; justify-content:space-between; align-items:center; padding:0 18px; font-size:11px; font-weight:600; }
+  .content { position:absolute; inset:28px 0 0; padding:6px 16px 0; z-index:1; }
+  .glass { background:var(--glass); border:1px solid var(--glassLine); border-radius:16px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .topbar { display:flex; align-items:center; height:40px; }
+  .topbar .name { flex:1; font-weight:600; font-size:19px; }
+  .ico { width:36px; height:36px; display:grid; place-items:center; position:relative; }
+  .ico svg { width:20px; height:20px; fill:var(--text); }
+  .dot { position:absolute; top:8px; right:8px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+  .serif { font-family:"Noto Serif Armenian","Noto Serif",serif; }
+  .days { font-family:"Noto Serif Armenian","Noto Serif",serif; font-weight:700; color:var(--accent); line-height:.95; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }
+  .until { color:var(--text2); font-weight:600; }
+  .bar { height:6px; border-radius:99px; background:var(--track); overflow:hidden; }
+  .bar i { display:block; height:100%; width:24%; border-radius:99px; background:linear-gradient(90deg,#F2A90038,var(--accent)); }
+  .ends { display:flex; justify-content:space-between; font-size:11.5px; color:var(--text2); margin-top:7px; font-variant-numeric:tabular-nums; }
+  .ends b { color:var(--accent); font-weight:600; }
+  .quote { color:var(--text); opacity:.85; font-size:13.5px; line-height:1.45; }
+  .nav { position:absolute; left:12px; right:12px; bottom:14px; height:56px; border-radius:999px; display:flex; justify-content:space-around; align-items:center; z-index:3; }
+  .nav .it { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; }
+  .nav .it svg { width:21px; height:21px; fill:var(--text2); }
+  .nav .it.on { background:var(--accentSoft); } .nav .it.on svg { fill:var(--accent); }
+  .cover { width:44px; height:44px; border-radius:10px; flex:none; display:grid; place-items:center;
+           background:linear-gradient(135deg,#3A2F25,#241C16); }
+  .cover svg { width:20px; height:20px; fill:var(--text2); }
+  .playbtn { width:38px; height:38px; border-radius:50%; background:var(--accent); display:grid; place-items:center; flex:none; }
+  .playbtn svg { width:18px; height:18px; fill:var(--onButton); }
+  .songmeta { flex:1; min-width:0; }
+  .songmeta .k { font-size:10.5px; letter-spacing:1.4px; color:var(--accent); font-weight:600; }
+  .songmeta .t { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .songmeta .a { font-size:12px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hint { font-size:11px; color:var(--text2); text-align:center; display:flex; align-items:center; justify-content:center; gap:4px; }
+  .hint svg { width:14px; height:14px; fill:var(--text2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Главный экран — меньше, но заметнее</h1>
+  <p class="lead">Главное — сколько дней осталось, второе — песня дня. Всё остальное либо уменьшается, либо объединяется, либо уходит на другой экран. Цвета — палитра «Абрикосовый вечер», тёмная тема. Ниже — план по каждому элементу и три варианта расположения.</p>
+
+  <h2>План по элементам</h2>
+  <table class="plan">
+    <tr><th>Элемент</th><th>Решение</th><th>Почему</th></tr>
+    <tr><td>Имя солдата (нажатие — сменить солдата)</td><td><span class="v keep">оставить</span></td><td>Говорит, чей это счёт, и ведёт к смене солдата. Без подписи части — только имя.</td></tr>
+    <tr><td>Колокольчик (история пушей)</td><td><span class="v keep">оставить</span></td><td>Единственный вход в историю; точка о новом нужна именно на главном.</td></tr>
+    <tr><td>Кнопка смены фона</td><td><span class="v move">перенести</span></td><td>Нужна раз в месяц, а занимает место каждый день. Фон — это фото солдата: место ему в карточке солдата (смена солдата → изменить). Долгое нажатие на фото тоже может открывать выбор.</td></tr>
+    <tr><td>Самолётик «Поделиться»</td><td><span class="v keep">оставить</span></td><td>Главный путь к росту — делиться карточкой.</td></tr>
+    <tr><td>Число дней</td><td><span class="v keep">оставить, крупнее</span></td><td>Это смысл приложения («Մնաց» — «осталось»). Должно быть видно с расстояния вытянутой руки.</td></tr>
+    <tr><td>«օր մինչև տուն»</td><td><span class="v keep">оставить</span></td><td>Подпись к числу, без неё «536» — просто цифра.</td></tr>
+    <tr><td>Линия прогресса</td><td><span class="v keep">оставить</span></td><td>Одним взглядом показывает, какая часть пути пройдена.</td></tr>
+    <tr><td>Тикающий процент</td><td><span class="v shrink">уменьшить</span> <span class="v merge">объединить</span></td><td>Повторяет линию, но тиканье — живая деталь. Становится маленькой подписью у начала линии.</td></tr>
+    <tr><td>Дата демобилизации (отдельный чип со свечением)</td><td><span class="v merge">объединить</span></td><td>Это конец той же линии: подпись у её правого края. Отдельный чип со свечением — лишний шум.</td></tr>
+    <tr><td>Песня дня</td><td><span class="v keep">оставить, крупнее</span></td><td>Второе по важности и каждый день новое. Сейчас — узкая бегущая строка; нужна своя заметная плашка с обложкой и кнопкой «играть».</td></tr>
+    <tr><td>Текст дня (в стеклянной рамке)</td><td><span class="v shrink">уменьшить</span></td><td>Тёплый, но читается раз в день. Без рамки, спокойным текстом — или прячется за нажатием.</td></tr>
+    <tr><td>Карточка «ՄՆԱՑ / ԱՆՑԱՎ» (годы…секунды, листается сама)</td><td><span class="v move">перенести</span></td><td>7 чисел, 2 страницы, автопрокрутка — самый шумный блок и повтор числа дней в других единицах. Место ему — экран «Статистика».</td></tr>
+    <tr><td>Ссылка «Достижения» (со свечением)</td><td><span class="v move">перенести</span></td><td>Уже есть в «Статистике» вместе со следующим достижением. Окно дня достижения и так появляется само.</td></tr>
+    <tr><td>Свечения и «дыхание» (ореолы вокруг даты, ссылки и числа)</td><td><span class="v drop">убрать</span></td><td>Декорация без смысла: из-за неё всё одинаково «светится» и ничто не главное.</td></tr>
+    <tr><td>Фото на весь экран</td><td><span class="v keep">оставить</span></td><td>Личное, ради него открывают приложение. Меньше элементов — больше видно фото.</td></tr>
+    <tr><td>Нижнее меню</td><td><span class="v keep">оставить</span></td><td>Навигация, без изменений.</td></tr>
+  </table>
+
+  <h2>Три варианта</h2>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const I = {
+  bell:'<path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>',
+  send:'<path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/>',
+  play:'<path d="M8 5v14l11-7z"/>',
+  note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/>',
+  up:'<path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>',
+  home:'<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>',
+  stats:'<path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>',
+  book:'<path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>',
+  gear:'<path d="M19.14 12.94a7.07 7.07 0 000-1.88l2.03-1.58-1.92-3.32-2.39.96a7 7 0 00-1.62-.94L14.9 3.6h-3.8l-.34 2.58c-.58.23-1.12.55-1.62.94l-2.39-.96-1.92 3.32 2.03 1.58a7.07 7.07 0 000 1.88l-2.03 1.58 1.92 3.32 2.39-.96c.5.39 1.04.71 1.62.94l.34 2.58h3.8l.34-2.58c.58-.23 1.12-.55 1.62-.94l2.39.96 1.92-3.32zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/>',
+};
+const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const topBar = `<div class="topbar"><div class="name">Վբհ</div><div class="ico">${svg(I.bell)}<i class="dot"></i></div><div class="ico">${svg(I.send)}</div></div>`;
+const nav = `<div class="nav glass">${["home","stats","book","gear"].map((k,i)=>`<div class="it${i===0?" on":""}">${svg(I[k])}</div>`).join("")}</div>`;
+const line = `<div class="bar"><i></i></div><div class="ends"><span><b>2.364752%</b></span><span>Զորացրում՝ 8 հունիսի 2028</span></div>`;
+const songCard = `<div class="glass" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px">
+  <div class="cover">${svg(I.note)}</div>
+  <div class="songmeta"><div class="k">ՕՐՎԱ ԵՐԳԸ</div><div class="t">Im Zinvor Yeghbayr</div><div class="a">Anette Aghabekyan</div></div>
+  <div class="playbtn">${svg(I.play)}</div></div>`;
+const phone = (scrim, inner) => `<div class="phone"><div class="photo"></div><div class="scrim" style="background:${scrim}"></div>
+  <div class="status"><span>18:20</span><span>32%</span></div><div class="content">${inner}</div>${nav}</div>`;
+
+const V = [
+  { t:"1. Одно число",
+    d:"Сверху почти ничего. Число дней — в центре экрана, крупно; под ним линия с процентом и датой. Текст дня — тихо, без рамки. Песня дня — плашка прямо над меню, всегда под пальцем. Фото видно больше всего.",
+    html: phone("linear-gradient(180deg,#17120E66 0%,#17120E33 30%,#17120E99 62%,#17120EF2 100%)", `${topBar}
+      <div style="text-align:center;margin-top:118px">
+        <div class="days" style="font-size:96px">536</div>
+        <div class="until" style="font-size:15px;margin-top:4px">օր մինչև տուն</div>
+      </div>
+      <div style="margin:26px 6px 0">${line}</div>
+      <p class="quote" style="text-align:center;margin:22px 10px 0">«Այս ճանապարհը քեզ կդարձնի ավելի ուժեղ։»</p>
+      <div style="position:absolute;left:12px;right:12px;bottom:84px">${songCard}</div>`) },
+  { t:"2. Счёт и песня",
+    d:"Всё выровнено по левому краю, как страница. Наверху — счёт: огромное число, подпись, линия. Сразу под ним — песня дня крупной карточкой, второе по важности. Текст дня — одна строка внизу, полностью — по нажатию.",
+    html: phone("linear-gradient(180deg,#17120EB3 0%,#17120E80 45%,#17120E59 70%,#17120ED9 100%)", `${topBar}
+      <div style="margin-top:34px">
+        <div class="days" style="font-size:104px">536</div>
+        <div class="until" style="font-size:16px;margin-top:6px">օր մինչև տուն</div>
+        <div style="margin-top:22px">${line}</div>
+      </div>
+      <div style="margin-top:26px">${songCard}</div>
+      <p class="quote" style="position:absolute;left:16px;right:16px;bottom:88px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">«Այս ճանապարհը քեզ կդարձնի ավելի ուժեղ։»</p>`) },
+  { t:"3. Постер",
+    d:"Экран — как постер: фото занимает весь верх, всё важное собрано у нижнего края над меню. Песня дня — маленькая плашка у верхней панели. Текст дня спрятан: потянуть вверх — откроется «Сегодня» с текстом дня.",
+    html: phone("linear-gradient(180deg,#17120E4D 0%,#17120E00 25%,#17120E26 45%,#17120ECC 70%,#17120EFA 100%)", `${topBar}
+      <div class="glass" style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:99px;margin-top:4px;max-width:100%">
+        <div class="playbtn" style="width:26px;height:26px">${svg(I.play)}</div>
+        <span style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--accent);font-weight:600">Օրվա երգը</b> · Im Zinvor Yeghbayr</span></div>
+      <div style="position:absolute;left:16px;right:16px;bottom:92px">
+        <div class="days" style="font-size:112px">536</div>
+        <div class="until" style="font-size:16px;margin:4px 0 18px">օր մինչև տուն</div>
+        ${line}
+        <div class="hint" style="margin-top:16px">${svg(I.up)}Այսօրվա խոսքը</div>
+      </div>`) },
+];
+document.getElementById("grid").innerHTML = V.map(v =>
+  `<div><div class="vt">${v.t}</div><p class="vd">${v.d}</p>${v.html}</div>`).join("");
+</script>
+</body>
+</html>

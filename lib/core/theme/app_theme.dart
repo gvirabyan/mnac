@@ -49,7 +49,7 @@ abstract final class AppTheme {
       surface: AppColors.surfaceDark,
       onSurface: AppColors.offWhite,
       surfaceContainerHighest: AppColors.cardDark,
-      error: AppColors.danger,
+      error: AppColors.dangerDark,
       onError: Colors.white,
       outline: AppColors.outlineDark,
     );
@@ -131,7 +131,13 @@ abstract final class AppTheme {
     );
   }
 
-  /// Picks a readable foreground for text/icons placed on the accent color.
-  static Color _onAccent(Color accent) =>
-      accent.computeLuminance() > 0.55 ? AppColors.charcoal : Colors.white;
+  /// Picks a readable foreground for text/icons placed on the accent color:
+  /// whichever of dark ink or white stands out more against it. Dark on the
+  /// gold (white there is under 2:1), white on the red and the blue.
+  static Color _onAccent(Color accent) {
+    final l = accent.computeLuminance();
+    final onDark = (l + 0.05) / (AppColors.charcoal.computeLuminance() + 0.05);
+    final onWhite = 1.05 / (l + 0.05);
+    return onDark >= onWhite ? AppColors.charcoal : Colors.white;
+  }
 }
