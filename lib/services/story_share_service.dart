@@ -14,7 +14,7 @@ class StoryShareService {
   /// its ID here — while this is empty the direct-to-Stories path is skipped
   /// and the caller falls back to the system share sheet, because Instagram
   /// would otherwise open only to say sharing is unsupported.
-  static const String metaAppId = '';
+  static const String metaAppId = '1720967479392335';
 
   static const MethodChannel _channel =
       MethodChannel('com.virabyan.mnac/story_share');
