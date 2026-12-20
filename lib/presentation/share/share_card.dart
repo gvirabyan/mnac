@@ -116,7 +116,6 @@ class ShareCard extends StatelessWidget {
               children: [
                 _Header(
                   name: profile.name ?? AppStrings.appName,
-                  photoPath: hasPhoto ? profile.photoPath : null,
                   percent: pct,
                 ),
                 const Spacer(flex: 3),
@@ -341,13 +340,15 @@ class _Glow extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header({
     required this.name,
-    required this.photoPath,
     required this.percent,
   });
 
   final String name;
-  final String? photoPath;
   final int percent;
+
+  /// The app's own icon, so a shared card always shows whose it is.
+  static const _logoAsset = 'assets/icon/icon.png';
+  static const double _logoSize = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -355,14 +356,17 @@ class _Header extends StatelessWidget {
 
     return Row(
       children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: AppColors.cardDark,
-          backgroundImage: photoPath != null ? FileImage(File(photoPath!)) : null,
-          child: photoPath != null
-              ? null
-              : const Icon(Icons.military_tech_rounded,
-                  color: AppColors.apricot, size: AppSizes.iconMd),
+        // The Mnac logo, not the soldier's photo: the card already shows
+        // the photo as its background, and the logo marks the app.
+        ClipOval(
+          child: Image.asset(
+            _logoAsset,
+            width: _logoSize,
+            height: _logoSize,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            semanticLabel: AppStrings.appName,
+          ),
         ),
         const SizedBox(width: AppSizes.sm),
         Expanded(
