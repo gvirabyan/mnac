@@ -15,6 +15,7 @@ import '../../services/image_storage_service.dart';
 // import '../cartoon/cartoon_screen.dart';
 import '../announcements/announcements_screen.dart';
 import '../milestones/milestones_screen.dart';
+import '../shared/animations/attention_shine.dart';
 import '../shared/animations/fade_slide_in.dart';
 import '../shared/state/announcements_provider.dart';
 import '../shared/state/immersive_controller.dart';
@@ -253,30 +254,52 @@ class _AnnouncementsButton extends ConsumerWidget {
 
 /// Opens the share-card preview for the active soldier, capturing a progress
 /// snapshot at tap time so the exported image is stable.
-class _ShareButton extends ConsumerWidget {
+///
+/// Shines (see [AttentionShine]) on every app launch, so people notice they
+/// can share, and goes plain once tapped until the app is next started.
+class _ShareButton extends ConsumerStatefulWidget {
   const _ShareButton();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return IconButton(
-      tooltip: AppStrings.shareTitle,
-      icon: const Icon(Icons.send_rounded),
-      onPressed: () {
-        final soldier = ref.read(activeSoldierProvider);
-        final progress = ref.read(serviceProgressProvider);
-        if (soldier == null || progress == null) return;
-        Navigator.of(context).push(
-          appPageRoute(
-            ShareCardScreen(
-              profile: soldier,
-              progress: progress,
-              // The same text Home is showing right now; null while the
-              // quotes are still loading, and the card simply goes without.
-              quote: ref.read(quoteOfTheDayProvider),
-            ),
-          ),
-        );
-      },
+  ConsumerState<_ShareButton> createState() => _ShareButtonState();
+}
+
+class _ShareButtonState extends ConsumerState<_ShareButton> {
+  /// Kept for the process rather than in this state, so Home being rebuilt
+  /// (a profile switch, say) does not light it up again; a fresh launch does.
+  static bool _tappedThisLaunch = false;
+
+  bool get _tapped => _tappedThisLaunch;
+
+  @override
+  Widget build(BuildContext context) {
+    return AttentionShine(
+      enabled: !_tapped,
+      pop: 0.25,
+      wiggle: 0.3,
+      child: IconButton(
+        tooltip: AppStrings.shareTitle,
+        icon: const Icon(Icons.send_rounded),
+        onPressed: _open,
+      ),
+    );
+  }
+
+  void _open() {
+    if (!_tapped) setState(() => _tappedThisLaunch = true);
+    final soldier = ref.read(activeSoldierProvider);
+    final progress = ref.read(serviceProgressProvider);
+    if (soldier == null || progress == null) return;
+    Navigator.of(context).push(
+      appPageRoute(
+        ShareCardScreen(
+          profile: soldier,
+          progress: progress,
+          // The same text Home is showing right now; null while the
+          // quotes are still loading, and the card simply goes without.
+          quote: ref.read(quoteOfTheDayProvider),
+        ),
+      ),
     );
   }
 }

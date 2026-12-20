@@ -4,21 +4,27 @@ import 'package:flutter/material.dart';
 /// yellow-to-purple gradient, so the row reads as Instagram at a glance.
 /// Material ships no brand icons, hence painting it.
 class InstagramGlyph extends StatelessWidget {
-  const InstagramGlyph({super.key, required this.size});
+  const InstagramGlyph({super.key, required this.size, this.color});
 
   final double size;
+
+  /// One flat colour instead of Instagram's gradient, for backgrounds the
+  /// gradient would blend into (a gold button, say).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: const _InstagramPainter(),
+      painter: _InstagramPainter(color),
     );
   }
 }
 
 class _InstagramPainter extends CustomPainter {
-  const _InstagramPainter();
+  const _InstagramPainter(this.color);
+
+  final Color? color;
 
   /// Instagram's brand gradient, bottom-left to top-right.
   static const _gradient = LinearGradient(
@@ -38,9 +44,9 @@ class _InstagramPainter extends CustomPainter {
     final s = size.shortestSide;
     // Inset like a Material icon, which keeps its art inside a 20/24 frame.
     final frame = Rect.fromLTWH(s * 2 / 24, s * 2 / 24, s * 20 / 24, s * 20 / 24);
-    final shader = _gradient.createShader(frame);
-    final stroke = Paint()
-      ..shader = shader
+    final shader = color == null ? _gradient.createShader(frame) : null;
+    Paint paint() => color == null ? (Paint()..shader = shader) : (Paint()..color = color!);
+    final stroke = paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 2 / 24;
 
@@ -55,10 +61,10 @@ class _InstagramPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(s * 17.3 / 24, s * 6.7 / 24),
       s * 1.3 / 24,
-      Paint()..shader = shader,
+      paint(),
     );
   }
 
   @override
-  bool shouldRepaint(_InstagramPainter old) => false;
+  bool shouldRepaint(_InstagramPainter old) => old.color != color;
 }

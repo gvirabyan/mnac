@@ -9,7 +9,9 @@ import '../../domain/entities/service_progress.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../../services/story_share_service.dart';
 import '../../services/widget_to_image.dart';
+import '../shared/animations/attention_shine.dart';
 import '../shared/widgets/gradient_scaffold.dart';
+import '../shared/widgets/instagram_glyph.dart';
 import '../shared/widgets/primary_button.dart';
 import 'share_card.dart';
 
@@ -142,10 +144,17 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
               // just look broken. Hide it until an ID is configured; it comes
               // back on its own once one is set.
               if (_storyShare.isConfigured) ...[
-                PrimaryButton(
-                  label: AppStrings.shareToInstagramStory,
-                  icon: _busy ? null : Icons.auto_awesome_rounded,
-                  onPressed: _busy ? null : _shareToStory,
+                // Shines while idle, so the one-tap path to Stories is the
+                // one people notice first.
+                AttentionShine(
+                  enabled: !_busy,
+                  period: const Duration(seconds: 4),
+                  delay: const Duration(milliseconds: 800),
+                  lightStrength: 0.55,
+                  pop: 0.04,
+                  child: _InstagramStoryButton(
+                    onPressed: _busy ? null : _shareToStory,
+                  ),
                 ),
                 const SizedBox(height: AppSizes.sm),
                 SizedBox(
@@ -164,6 +173,64 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                   onPressed: _busy ? null : _share,
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The "Instagram Stories" button, dressed as Instagram: its gradient, with
+/// the mark and label in white. Otherwise sized and shaped like the app's
+/// filled buttons. Dimmed while [onPressed] is null.
+class _InstagramStoryButton extends StatelessWidget {
+  const _InstagramStoryButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  static const _gradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [
+      Color(0xFF833AB4),
+      Color(0xFFC13584),
+      Color(0xFFE1306C),
+      Color(0xFFFD1D1D),
+      Color(0xFFF77737),
+    ],
+  );
+
+  /// The app's filled buttons are this tall (see the theme).
+  static const double _height = 56;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppSizes.radiusMd);
+    return Opacity(
+      opacity: onPressed == null ? 0.6 : 1,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          height: _height,
+          decoration: const BoxDecoration(gradient: _gradient),
+          child: InkWell(
+            onTap: onPressed,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const InstagramGlyph(size: AppSizes.iconSm, color: Colors.white),
+                const SizedBox(width: AppSizes.xs),
+                Text(
+                  AppStrings.shareToInstagramStory,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(color: Colors.white),
+                ),
+              ],
+            ),
           ),
         ),
       ),
