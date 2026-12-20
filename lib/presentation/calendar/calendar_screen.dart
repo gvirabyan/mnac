@@ -40,7 +40,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       final snapshot =
           ref.read(computeServiceProgressProvider)(profile, DateTime.now());
       for (final m in ref.read(computeMilestonesProvider)(snapshot)) {
-        milestoneDays.add(AppDateUtils.dateOnly(m.estimatedDate));
+          milestoneDays.add(AppDateUtils.dateOnly(m.estimatedDate));
       }
     }
 
@@ -51,7 +51,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               icon: Icons.calendar_today_outlined,
               title: AppStrings.homeNoSoldierTitle,
               subtitle: AppStrings.homeNoSoldierSubtitle,
-            )
+            )//*milestoneDays.add(AppDateUtils.dateOnly(m.estimatedDate));
           : ListView(
               padding: EdgeInsets.fromLTRB(
                 AppSizes.screenPadding,
