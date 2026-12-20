@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mnac — карточка «ՄՆԱՑ / ԱՆՑԱՎ»: 3 направления</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@300;400;500;600;700&family=Noto+Serif+Armenian:wght@400;600;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#17120E; --text:#F4EADB; --text2:#B7A792; --accent:#F2A900; --line:#3A2F25;
+    --accentSoft:#F2A90029; --glass:rgba(255,255,255,.07); --glassLine:rgba(255,255,255,.09);
+    --page:#0f0d0b; --pageMuted:#a39887; --pageLine:#2b2620;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); font-family:"Noto Sans Armenian","Noto Sans",system-ui,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-family:"Noto Serif Armenian","Noto Serif",serif; font-size:34px; margin:0 0 8px; }
+  .lead { color:var(--pageMuted); max-width:800px; line-height:1.5; margin:0 0 8px; }
+  .grid { display:grid; grid-template-columns:repeat(4, 260px); gap:28px; justify-content:center; margin-top:32px; }
+  @media (max-width:1150px){ .grid { grid-template-columns:repeat(2,260px); } }
+  @media (max-width:600px){ .grid { grid-template-columns:260px; } }
+  .vt { font-family:"Noto Serif Armenian","Noto Serif",serif; font-size:19px; margin:0 0 4px; }
+  .vd { color:var(--pageMuted); font-size:13px; line-height:1.5; margin:0 0 14px; min-height:150px; }
+
+  .phone { width:260px; height:560px; border-radius:34px; overflow:hidden; position:relative; box-shadow:0 20px 50px rgba(0,0,0,.4); border:6px solid #000; }
+  .photo { position:absolute; inset:0; background:url("../../assets/images/background.jpg") center/cover; }
+  .scrim { position:absolute; inset:0; background:linear-gradient(180deg,#17120E4D 0%,#17120E80 45%,#17120ECC 75%,#17120EF2 100%); }
+  .content { position:absolute; inset:0; padding:30px 14px 0; z-index:1; }
+  .topbar { display:flex; align-items:center; height:30px; font-weight:600; font-size:17px; }
+  .song { margin-top:6px; height:28px; border-radius:10px; background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.08); font-size:11px; display:flex; align-items:center; padding:0 8px; gap:6px; }
+  .song b { color:var(--accent); font-weight:500; white-space:nowrap; }
+  .song span { color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ring { position:relative; width:184px; height:184px; margin:18px auto 0; }
+  .ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  .ring .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 1px 8px rgba(0,0,0,.55); }
+  .ring .d { font-family:"Noto Serif Armenian","Noto Serif",serif; font-weight:700; font-size:46px; color:var(--accent); line-height:1; }
+  .ring .u { font-size:12px; color:var(--text2); font-weight:600; margin-top:2px; }
+  .ring .p { font-size:12px; color:#F2A900D9; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .ring .p small { font-size:9px; opacity:.7; }
+  .quote { text-align:center; font-size:11.5px; line-height:1.4; margin:14px 8px 0; color:#F4EADBD9; text-shadow:0 1px 8px rgba(0,0,0,.55); }
+  .slot { margin-top:16px; text-shadow:0 1px 8px rgba(0,0,0,.5); }
+  .nav { position:absolute; left:10px; right:10px; bottom:12px; height:48px; border-radius:999px; background:var(--glass); border:1px solid var(--glassLine); backdrop-filter:blur(14px); display:flex; justify-content:space-around; align-items:center; z-index:2; }
+  .nav i { width:18px; height:18px; border-radius:5px; background:#B7A79266; }
+  .nav i.on { background:var(--accent); }
+  .tab { font-variant-numeric:tabular-nums; }
+
+  /* now */
+  .now { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 8px 8px; text-align:center; }
+  .now .t { color:var(--accent); font-size:10px; letter-spacing:1.5px; }
+  .now .r { display:grid; grid-template-columns:repeat(4,1fr); margin-top:6px; }
+  .now .r2 { grid-template-columns:repeat(3,1fr); margin-top:6px; }
+  .now .n { font-size:18px; font-weight:300; } .now .l { font-size:9.5px; color:var(--text2); }
+  .dots { display:flex; gap:4px; justify-content:center; margin-top:6px; } .dots i { width:5px; height:5px; border-radius:50%; background:#B7A79266; } .dots i.on { background:var(--accent); }
+
+  /* A: one line */
+  .line1 { display:flex; justify-content:center; align-items:baseline; gap:10px; }
+  .line1 .n { font-family:"Noto Serif Armenian",serif; font-size:24px; font-weight:600; }
+  .line1 .l { font-size:10px; color:var(--text2); margin-left:2px; }
+  .clock { text-align:center; margin-top:6px; font-size:13px; color:var(--text2); letter-spacing:1px; }
+  .clock b { color:var(--text); font-weight:500; }
+  .seg { display:flex; justify-content:center; gap:14px; font-size:10px; letter-spacing:1.5px; margin-bottom:8px; }
+  .seg span { color:var(--text2); padding-bottom:3px; } .seg span.on { color:var(--accent); border-bottom:1.5px solid var(--accent); }
+
+  /* B: two halves */
+  .halves { display:grid; grid-template-columns:1fr 1px 1fr; gap:0; text-align:center; }
+  .halves .div { background:rgba(255,255,255,.14); }
+  .halves .k { font-size:9.5px; letter-spacing:1.5px; color:var(--text2); }
+  .halves .k.on { color:var(--accent); }
+  .halves .big { white-space:nowrap; font-family:"Noto Serif Armenian",serif; font-size:20px; font-weight:600; line-height:1.15; }
+  .halves .sm { font-size:10.5px; color:var(--text2); }
+
+  /* C: sentence */
+  .sent { text-align:center; font-family:"Noto Serif Armenian",serif; font-size:16px; line-height:1.45; padding:0 6px; }
+  .sent em { font-style:normal; color:var(--accent); font-weight:600; }
+  .sent .c { display:block; font-family:"Noto Sans Armenian",sans-serif; font-size:12px; color:var(--text2); margin-top:6px; letter-spacing:.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Нижняя часть главного экрана — 3 направления</h1>
+  <p class="lead">Сейчас это карточка в рамке: 7 чисел в двух рядах, две страницы «ՄՆԱՑ / ԱՆՑԱՎ», которые листаются сами каждые 10 секунд, точки и смена вида по нажатию. Это самый плотный блок на экране, и он спорит с числом дней в круге. Ниже — как сейчас и три варианта. Секунды в макетах тикают, как в приложении. Круг, текст дня и песня — без изменений.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const ring = `<div class="ring"><svg viewBox="0 0 184 184"><circle cx="92" cy="92" r="86" fill="none" stroke="#F2A90026" stroke-width="7"/><circle cx="92" cy="92" r="86" fill="none" stroke="#F2A900" stroke-width="7" stroke-linecap="round" stroke-dasharray="${2*Math.PI*86}" stroke-dashoffset="${2*Math.PI*86*(1-0.236)}"/></svg>
+  <div class="in"><div class="d">536</div><div class="u">օր մինչև տուն</div><div class="p">23<small>.364752%</small></div></div></div>`;
+const phone = slot => `<div class="phone"><div class="photo"></div><div class="scrim"></div><div class="content">
+  <div class="topbar">Վբհ</div>
+  <div class="song"><b>Օրվա երգը</b><span>· Im Zinvor Yeghbayr · Anette Aghabekyan</span></div>
+  ${ring}
+  <div class="quote">«Այս ճանապարհը քեզ կդարձնի ավելի ուժեղ։»</div>
+  <div class="slot">${slot}</div></div>
+  <div class="nav"><i class="on"></i><i></i><i></i><i></i></div></div>`;
+
+const V = [
+ { t:"Сейчас", d:"Карточка с рамкой: годы, месяцы, недели, дни, а под ними часы, минуты и секунды. Две страницы листаются сами, по нажатию меняется вид. Чисел много, и все одного веса.",
+   s:`<div class="now"><div class="t">ՄՆԱՑ</div>
+     <div class="r"><div><div class="n">1</div><div class="l">Տարի</div></div><div><div class="n">5</div><div class="l">Ամիս</div></div><div><div class="n">2</div><div class="l">Շաբաթ</div></div><div><div class="n">5</div><div class="l">Օր</div></div></div>
+     <div class="r r2"><div><div class="n tab" data-h>09</div><div class="l">Ժամ</div></div><div><div class="n tab" data-m>27</div><div class="l">Րոպե</div></div><div><div class="n tab" data-s>53</div><div class="l">Վայրկյան</div></div></div>
+     <div class="dots"><i class="on"></i><i></i></div></div>` },
+ { t:"1. Табло", d:"Без рамки, прямо на фото. Одна строка «1 տարի · 5 ամիս · 2 շաբաթ · 5 օր», под ней тикающие часы «09:27:53», как на табло вокзала. «ՄՆԱՑ / ԱՆՑԱՎ» — два слова-переключателя сверху вместо автопрокрутки и точек.",
+   s:`<div class="seg"><span class="on">ՄՆԱՑ</span><span>ԱՆՑԱՎ</span></div>
+     <div class="line1"><span><span class="n">1</span><span class="l">տարի</span></span><span><span class="n">5</span><span class="l">ամիս</span></span><span><span class="n">2</span><span class="l">շաբաթ</span></span><span><span class="n">5</span><span class="l">օր</span></span></div>
+     <div class="clock tab"><b data-clock>09:27:53</b></div>` },
+ { t:"2. Две половины", d:"Сразу и пройденное, и оставшееся, рядом, без листания: слева «ԱՆՑԱՎ 5 ամ. 12 օր», справа «ՄՆԱՑ 1 տ. 5 ամ. 2 շաբաթ 5 օր», ниже тикающие часы. Видно весь путь одним взглядом; нажатие открывает подробности на «Статистике».",
+   s:`<div class="halves">
+     <div><div class="k">ԱՆՑԱՎ</div><div class="big">5 ամ.</div><div class="sm">12 օր</div></div>
+     <div class="div"></div>
+     <div><div class="k on">ՄՆԱՑ</div><div class="big">1 տ. 5 ամ.</div><div class="sm">2 շաբաթ 5 օր</div></div></div>
+     <div class="clock tab"><b data-clock>09:27:53</b></div>` },
+ { t:"3. Фраза", d:"Вместо таблицы — живая фраза с засечками: «Մնաց 1 տարի, 5 ամիս, 2 շաբաթ ու 5 օր», под ней тихо тикают часы. Читается как письмо, а не как таймер. Нажатие переключает на «Անցավ …».",
+   s:`<div class="sent">Մնաց <em>1 տարի</em>, <em>5 ամիս</em>, <em>2 շաբաթ</em> ու <em>5 օր</em><span class="c tab"><span data-clock>09 ժ 27 ր 53 վ</span></span></div>` },
+];
+document.getElementById("grid").innerHTML = V.map(v => `<div><div class="vt">${v.t}</div><p class="vd">${v.d}</p>${phone(v.s)}</div>`).join("");
+
+let t = 9*3600 + 27*60 + 53;
+const p2 = n => String(n).padStart(2, "0");
+setInterval(() => {
+  t = (t - 1 + 86400) % 86400;
+  const h = Math.floor(t/3600), m = Math.floor(t/60)%60, s = t%60;
+  document.querySelectorAll("[data-h]").forEach(e => e.textContent = p2(h));
+  document.querySelectorAll("[data-m]").forEach(e => e.textContent = p2(m));
+  document.querySelectorAll("[data-s]").forEach(e => e.textContent = p2(s));
+  document.querySelectorAll("[data-clock]").forEach(e => e.textContent =
+    e.textContent.includes("ժ") ? `${p2(h)} ժ ${p2(m)} ր ${p2(s)} վ` : `${p2(h)}:${p2(m)}:${p2(s)}`);
+}, 1000);
+</script>
+</body>
+</html>

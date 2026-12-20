@@ -280,18 +280,15 @@ class _ShareButton extends ConsumerStatefulWidget {
 }
 
 class _ShareButtonState extends ConsumerState<_ShareButton> {
-  /// Kept for the process rather than in this state, so Home being rebuilt
-  /// (a profile switch, say) does not light it up again; a fresh launch does.
-  static bool _tappedThisLaunch = false;
-
-  bool get _tapped => _tappedThisLaunch;
-
   @override
   Widget build(BuildContext context) {
+    // Always shines and pops, even after a tap: sharing is how the app
+    // spreads. AttentionShine still stays still under "reduce motion".
     return AttentionShine(
-      enabled: !_tapped,
       pop: 0.25,
       wiggle: 0.3,
+      // Gold at its largest, like the days in the ring.
+      popColor: Theme.of(context).colorScheme.primary,
       child: IconButton(
         tooltip: AppStrings.shareTitle,
         icon: const Icon(Icons.send_rounded),
@@ -301,7 +298,6 @@ class _ShareButtonState extends ConsumerState<_ShareButton> {
   }
 
   void _open() {
-    if (!_tapped) setState(() => _tappedThisLaunch = true);
     final soldier = ref.read(activeSoldierProvider);
     final progress = ref.read(serviceProgressProvider);
     if (soldier == null || progress == null) return;
@@ -529,93 +525,140 @@ class _Greeting extends StatelessWidget {
   }
 }
 
+/// The heart of Home: the ring of the service so far, and inside it the days
+/// left, in the display serif at 36 (the size the percentage once had) and
+/// the accent, with "days until home" under them and the per-second
+/// percentage under that. "Մնաց" means "left": the days lead inside the
+/// ring, while the ring itself carries the screen.
+///
+/// Before the service starts, and once it is over, there are no days left to
+/// count: the percentage leads inside the ring instead.
+///
 /// Watches the per-second progress in isolation.
 class _CountdownHero extends ConsumerWidget {
   const _CountdownHero({required this.animate});
   final bool animate;
+
+  static const _tabular = [FontFeature.tabularFigures()];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(serviceProgressProvider);
     if (progress == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+    final muted = theme.colorScheme.onSurfaceVariant;
 
     // High-precision percent so the value visibly ticks every second.
     // toStringAsFixed handles rounding; split into integer + fractional parts
-    // and render the fraction smaller for a clean, premium look.
+    // so the fraction can sit smaller.
     final pctText = (progress.percent * 100).toStringAsFixed(6); // "23.123456"
     final dot = pctText.indexOf('.');
     final intPart = pctText.substring(0, dot);
     final fracPart = pctText.substring(dot); // ".123456"
-    const tabular = [FontFeature.tabularFigures()];
+
+    final countingDays = progress.hasStarted && !progress.isComplete;
+
+    // The lead number, in the accent, with the faint glow that breathes with
+    // the other glows on Home over the readability shadow every Home text has.
+    Widget glowing(String text, TextStyle? style) => RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: GlowPulse.of(context),
+            builder: (context, _) => Text(
+              text,
+              style: style?.copyWith(
+                color: accent,
+                fontFeatures: _tabular,
+                shadows: [
+                  ...?style?.shadows,
+                  Shadow(
+                    color: accent.withValues(
+                      alpha: 0.15 + 0.30 * GlowPulse.of(context).value,
+                    ),
+                    blurRadius: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    final content = countingDays
+        ? [
+            glowing(
+              '${progress.daysRemaining}',
+              theme.textTheme.displaySmall?.copyWith(height: 1.0),
+            ),
+            Text(
+              AppStrings.shareDaysSuffix,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: AppSizes.xs),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  intPart,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: accent.withValues(alpha: 0.85),
+                    fontFeatures: _tabular,
+                  ),
+                ),
+                Text(
+                  '$fracPart%',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: accent.withValues(alpha: 0.6),
+                    fontFeatures: _tabular,
+                  ),
+                ),
+              ],
+            ),
+          ]
+        : [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                glowing(intPart, theme.textTheme.displaySmall),
+                Text(
+                  '$fracPart%',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: accent.withValues(alpha: 0.75),
+                    fontFeatures: _tabular,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.xxs),
+            Text(
+              progress.isComplete
+                  ? AppStrings.homeCompleted
+                  : AppStrings.homeUntilHome,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+          ];
 
     return RepaintBoundary(
       child: Center(
         child: CircularCountdown(
           percent: progress.percent,
           animate: animate,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
+          // A large font scale shrinks the inside to fit the ring instead
+          // of spilling over it.
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.lg),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  // A faint glow in the accent, echoing the ring's, over the
-                  // readability shadow every Home text has; it breathes
-                  // with the other glows on Home.
-                  RepaintBoundary(
-                    child: AnimatedBuilder(
-                      animation: GlowPulse.of(context),
-                      builder: (context, _) => Text(
-                        intPart,
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontFeatures: tabular,
-                          shadows: [
-                            ...?theme.textTheme.displaySmall?.shadows,
-                            Shadow(
-                              color: theme.colorScheme.primary.withValues(
-                                alpha:
-                                    0.15 + 0.30 * GlowPulse.of(context).value,
-                              ),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '$fracPart%',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.75),
-                      fontFeatures: tabular,
-                    ),
-                  ),
-                ],
+                children: content,
               ),
-              const SizedBox(height: AppSizes.xxs),
-              Text(
-                progress.isComplete
-                    ? AppStrings.homeCompleted
-                    : AppStrings.homeUntilHome,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              if (!progress.isComplete && progress.hasStarted) ...[
-                const SizedBox(height: AppSizes.xxs),
-                Text(
-                  AppStrings.homeDaysLeft(progress.daysRemaining),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontFeatures: tabular,
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -657,7 +700,7 @@ class _BreakdownCard extends ConsumerWidget {
       child: QuietCard(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSizes.lg,
-          vertical: AppSizes.md,
+          vertical: AppSizes.sm,
         ),
         child: BreakdownCarousel(
           animateCounters: animate,

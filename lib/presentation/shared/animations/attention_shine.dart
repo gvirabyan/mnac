@@ -21,6 +21,7 @@ class AttentionShine extends StatefulWidget {
     this.lightStrength = 1,
     this.pop = 0.18,
     this.wiggle = 0,
+    this.popColor,
   });
 
   final Widget child;
@@ -41,6 +42,11 @@ class AttentionShine extends StatefulWidget {
 
   /// How far [child] rocks each way while the band passes, in radians.
   final double wiggle;
+
+  /// When set, [child] takes on this colour as it grows, fully at the
+  /// largest, and gives it back as it shrinks (only where it is painted,
+  /// as with the light).
+  final Color? popColor;
 
   @override
   State<AttentionShine> createState() => _AttentionShineState();
@@ -135,7 +141,15 @@ class _AttentionShineState extends State<AttentionShine>
               stops: const [0.4, 0.5, 0.6],
               transform: _SlideAlongDiagonal(shift),
             ).createShader(bounds),
-            child: child,
+            child: widget.popColor == null
+                ? child
+                : ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      widget.popColor!.withValues(alpha: swell),
+                      BlendMode.srcATop,
+                    ),
+                    child: child,
+                  ),
           ),
           ),
         );

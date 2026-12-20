@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Размер дней в круге</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600&family=Noto+Serif+Armenian:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f0d0b;color:#F4EADB;font-family:"Noto Sans Armenian",sans-serif;padding:32px}
+h1{font-family:"Noto Serif Armenian";font-size:30px;margin:0 0 6px}p.lead{color:#a39887;margin:0 0 26px;max-width:760px;line-height:1.5}
+.grid{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+.v h2{font-family:"Noto Serif Armenian";font-size:18px;margin:0 0 4px}.v p{color:#a39887;font-size:13px;margin:0 0 12px;width:300px;line-height:1.45;min-height:56px}
+.phone{width:300px;height:470px;border-radius:32px;border:6px solid #000;overflow:hidden;position:relative}
+.photo{position:absolute;inset:0;background:url("../../assets/images/background.jpg") center 30%/cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(#17120E4D,#17120E99),radial-gradient(85% 60% at 50% 40%,#17120E80,#17120E00)}
+.ring{width:240px;height:240px;position:absolute;left:24px;top:40px}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 8px #0008}
+.d{font-family:"Noto Serif Armenian";font-weight:700;color:#F2A900;line-height:1}.u{color:#B7A792;font-weight:600;font-size:14px;margin-top:2px}
+.p{color:#F2A900D9;font-size:16px;margin-top:8px;font-variant-numeric:tabular-nums}.p small{font-size:12px;opacity:.7}
+.q{position:absolute;left:20px;right:20px;top:300px;text-align:center;font-size:13.5px;color:#F4EADBD9;text-shadow:0 1px 8px #0008}
+</style></head><body>
+<h1>Дни в круге — четыре размера</h1>
+<p class="lead">Круг 240 dp, как в приложении. Меняется только размер числа дней; подпись «օր մինչև տուն» и процент — прежние. В приложении сейчас 57.</p>
+<div class="grid" id="g"></div>
+<script>
+const V=[[57,"57 — сейчас","Самое крупное: число — главное на экране, круг вокруг него как рамка."],
+[48,"48","Чуть тише: число всё ещё главное, но вокруг больше воздуха, круг читается лучше."],
+[40,"40","Спокойно: число, подпись и процент — одна группа, круг становится заметнее числа."],
+[36,"36 — как был процент","Размер, которым раньше был процент. Число уже не доминирует: главное — круг."]];
+const ring=`<svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="116" fill="none" stroke="#F2A90026" stroke-width="8"/><circle cx="120" cy="120" r="116" fill="none" stroke="#F2A900" stroke-width="8" stroke-linecap="round" stroke-dasharray="729" stroke-dashoffset="557"/></svg>`;
+document.getElementById("g").innerHTML=V.map(([s,t,d])=>`<div class="v"><h2>${t}</h2><p>${d}</p><div class="phone"><div class="photo"></div><div class="scrim"></div>
+<div class="ring">${ring}<div class="in"><div class="d" style="font-size:${s}px">536</div><div class="u">օր մինչև տուն</div><div class="p">23<small>.364752%</small></div></div></div>
+<div class="q">«Այս ճանապարհը քեզ կդարձնի ավելի ուժեղ։»</div></div></div>`).join("");
+</script></body></html>

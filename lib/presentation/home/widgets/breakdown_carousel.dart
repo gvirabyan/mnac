@@ -63,6 +63,9 @@ class _BreakdownCarouselState extends State<BreakdownCarousel> {
 
   static const Duration _interval = Duration(seconds: 10);
 
+  /// Height of one page at the default font size.
+  static const double _pageHeight = 128;
+
   @override
   void initState() {
     super.initState();
@@ -118,7 +121,9 @@ class _BreakdownCarouselState extends State<BreakdownCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 148,
+          // Grows with the user's font size, so a large system font does
+          // not cut off the clock row.
+          height: MediaQuery.textScalerOf(context).scale(_pageHeight),
           child: PageView.builder(
             controller: _controller,
             onPageChanged: _onPageChanged,
@@ -133,12 +138,13 @@ class _BreakdownCarouselState extends State<BreakdownCarousel> {
                   title: view.title,
                   rows: view.rows,
                   animate: widget.animateCounters,
+                  switchable: views.length > 1,
                 ),
               );
             },
           ),
         ),
-        const SizedBox(height: AppSizes.sm),
+        const SizedBox(height: AppSizes.xs),
         _Dots(count: widget.pages.length, index: _page),
       ],
     );
@@ -150,30 +156,69 @@ class _Page extends StatelessWidget {
     required this.title,
     required this.rows,
     required this.animate,
+    required this.switchable,
   });
 
   final String title;
   final List<List<UnitValue>> rows;
   final bool animate;
 
+  /// Whether a tap switches to another view: then a swap mark follows the
+  /// title, so the tap is not a secret.
+  final bool switchable;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final swap = Icon(
+      Icons.swap_horiz_rounded,
+      size: 14,
+      color: theme.colorScheme.primary.withValues(alpha: 0.7),
+    );
     return Column(
       children: [
         GlowShadow(
-          builder: (context, glow) => Text(
-            title,
-            // The page title is the one accent in the card.
-            style: GlowShadow.withGlow(
-              theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.primary,
+          builder: (context, glow) => Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // An invisible twin of the arrow on the left balances the one
+              // on the right, so the title itself stays centred over the
+              // numbers and the arrow does not count in its width.
+              if (switchable) ...[
+                Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: swap,
+                ),
+                const SizedBox(width: AppSizes.xxs),
+              ],
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  // The page title is the one accent in the card, spaced
+                  // out like a heading.
+                  style: GlowShadow.withGlow(
+                    theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.2,
+                    ),
+                    glow,
+                  ),
+                ),
               ),
-              glow,
-            ),
+              if (switchable) ...[
+                const SizedBox(width: AppSizes.xxs),
+                swap,
+              ],
+            ],
           ),
         ),
-        const SizedBox(height: AppSizes.md),
+        const SizedBox(height: AppSizes.xs),
         UnitBreakdownRow(rows: rows, animate: animate),
       ],
     );
@@ -198,9 +243,11 @@ class _Dots extends StatelessWidget {
             width: i == index ? 18 : 6,
             height: 6,
             decoration: BoxDecoration(
+              // The current page in the accent, so the card reads as one
+              // of two you can swipe between.
               color: i == index
-                  ? theme.colorScheme.onSurface.withValues(alpha: 0.6)
-                  : theme.colorScheme.onSurface.withValues(alpha: 0.15),
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppSizes.radiusPill),
             ),
           ),

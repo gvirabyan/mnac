@@ -185,7 +185,7 @@ Calm and full-width. **Primary** is filled Apricot Gold with a dark ink label (w
 Pill-shaped; the percentage badge is accent at 18% fill with a 45% accent border and accent text.
 
 ### Signature components
-- **Countdown:** a 240 dp ring (8 dp stroke, rounded ends) filling with the service so far; inside it the days left in the display serif (57 sp, accent), "days until home" under them, and the per-second percentage under that. Before the service and after it, the percentage leads inside the ring instead.
+- **Countdown:** a 240 dp ring (8 dp stroke, rounded ends) filling with the service so far; inside it the days left in the display serif (36 sp, accent), "days until home" under them, and the per-second percentage under that. Before the service and after it, the percentage leads inside the ring instead.
 - **Share card:** the photo full-bleed, a darkening wash for legibility, the Mnac logo beside the name, the day count in serif, the day's text, a progress bar and the Mnac wordmark footer.
 - **Attention shine:** a white light band sweeping across a control every few seconds, with a small pop; used only to make a share action noticed.
 
