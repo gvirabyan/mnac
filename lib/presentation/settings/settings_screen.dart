@@ -10,11 +10,13 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/theme/app_gradients.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../services/notification_service.dart';
 import '../../services/pro_service.dart';
 import '../../services/push_service.dart';
 import '../pro/pro_sheet.dart';
+import '../shared/animations/attention_shine.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
@@ -191,21 +193,114 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// Opens the Pro offer, or says that Pro is already bought.
+///
+/// Until it is bought, the offer is a banner in the app's sunset at the top
+/// of the settings, with a light sweeping across it now and then, so it is
+/// seen rather than read past as one more row. Once bought it settles into
+/// an ordinary row.
 class _ProGroup extends ConsumerWidget {
   const _ProGroup();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(proProvider);
-    return _Group(
-      children: [
-        SettingsTile(
-          icon: Icons.workspace_premium_outlined,
-          title: owned ? AppStrings.proOwned : AppStrings.proTitle,
-          onTap: owned ? null : () => showProSheet(context),
-          trailing: owned ? null : const _Chevron(),
+    if (owned) {
+      return _Group(
+        children: [
+          SettingsTile(
+            icon: Icons.workspace_premium_outlined,
+            title: AppStrings.proOwned,
+          ),
+        ],
+      );
+    }
+    return const _ProBanner();
+  }
+}
+
+class _ProBanner extends StatelessWidget {
+  const _ProBanner();
+
+  static const _pink = Color(0xFFD63384);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(AppSizes.radiusLg);
+    return AttentionShine(
+      period: const Duration(milliseconds: 4500),
+      delay: const Duration(seconds: 1),
+      lightStrength: 0.6,
+      pop: 0.02,
+      // No coloured glow under it: the app keeps halos out, the sunset and
+      // the passing light are enough.
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(gradient: AppGradients.sunset),
+          child: InkWell(
+            onTap: () => showProSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.md),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.22),
+                    ),
+                    child: const Icon(
+                      Icons.block_rounded,
+                      color: Colors.white,
+                      size: AppSizes.iconMd,
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.proTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppStrings.proBannerSubtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.sm),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: _pink,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ],
+      ),
     );
   }
 }

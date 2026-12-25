@@ -537,6 +537,12 @@ abstract final class AppStrings {
   static String get proShort => 'Pro';
   static String get proTitle =>
       _t('Անջատել գովազդը', 'Убрать рекламу', 'Remove ads');
+  /// Under "Remove ads" on the settings banner.
+  static String get proBannerSubtitle => _t(
+    'Հեռացնել գովազդները հավելվածից',
+    'Убрать рекламу из приложения',
+    'Remove the ads from the app',
+  );
   static String get proOwned =>
       _t('Գովազդն անջատված է', 'Реклама отключена', 'Ads are off');
   static String get proNoAds => _t(
