@@ -72,10 +72,32 @@ class GradientScaffold extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-            body,
+            _BackdropScope(child: body),
           ],
         ),
       ),
     );
   }
+}
+
+/// Gives the screen's frosted cards ([GlassCard]) one shared backdrop, so
+/// the engine blurs what is behind them once rather than once per card.
+/// Each screen keeps its own key for as long as it lives: two screens seen
+/// together mid-transition must not share one, or their overlapping cards
+/// would show a single blur.
+class _BackdropScope extends StatefulWidget {
+  const _BackdropScope({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BackdropScope> createState() => _BackdropScopeState();
+}
+
+class _BackdropScopeState extends State<_BackdropScope> {
+  final _key = BackdropKey();
+
+  @override
+  Widget build(BuildContext context) =>
+      BackdropGroup(backdropKey: _key, child: widget.child);
 }

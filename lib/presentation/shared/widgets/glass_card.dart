@@ -36,7 +36,12 @@ class GlassCard extends StatelessWidget {
 
     final card = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
+      // Grouped: under a BackdropGroup (every GradientScaffold screen has
+      // one) all the screen's cards share one read of what is behind them
+      // instead of each taking its own, which keeps long lists of them
+      // smooth to scroll. It looks the same; with no group above it, it is
+      // an ordinary blur.
+      child: BackdropFilter.grouped(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: DecoratedBox(
           decoration: BoxDecoration(
