@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/utils/app_files.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/milestone.dart';
 import '../../shared/state/soldiers_controller.dart';
@@ -29,7 +30,7 @@ class FinaleMilestoneCard extends ConsumerWidget {
     final gold = scheme.primary;
     final unlocked = milestone.unlocked;
     final photoPath = ref.watch(activeSoldierProvider)?.photoPath;
-    final hasPhoto = photoPath != null && File(photoPath).existsSync();
+    final hasPhoto = AppFiles.exists(photoPath);
 
     final date = AppDateUtils.formatLong(milestone.estimatedDate);
     final daysLeft =
@@ -66,7 +67,7 @@ class FinaleMilestoneCard extends ConsumerWidget {
                         ]),
                   child: Image(
                     image: hasPhoto
-                        ? FileImage(File(photoPath))
+                        ? FileImage(File(photoPath!))
                         : const AssetImage(AppAssets.defaultBackground),
                     fit: BoxFit.cover,
                     // The card is wide and short, and in a portrait photo

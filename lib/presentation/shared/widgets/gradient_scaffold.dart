@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_gradients.dart';
+import '../../../core/utils/app_files.dart';
 
 /// A [Scaffold] with a premium gradient background, plus an optional
 /// user-selected background image rendered subtly beneath the content.
@@ -29,8 +30,7 @@ class GradientScaffold extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final gradient =
         isDark ? AppGradients.darkBackground : AppGradients.lightBackground;
-    final hasImage =
-        backgroundImagePath != null && File(backgroundImagePath!).existsSync();
+    final hasImage = AppFiles.exists(backgroundImagePath);
 
     return Scaffold(
       // Match the gradient's top colour (instead of transparent) so the strip

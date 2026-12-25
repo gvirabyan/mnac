@@ -16,6 +16,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_gradients.dart';
+import '../../core/utils/app_files.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/milestone.dart';
 import 'milestone_text.dart';
@@ -927,8 +928,8 @@ class _FinaleCard extends ConsumerWidget {
 /// camera's, which keeps it quick to show (and the card's launch smooth).
 ImageProvider _finalePicture(String? photoPath) {
   final ImageProvider source =
-      photoPath != null && File(photoPath).existsSync()
-      ? FileImage(File(photoPath))
+      AppFiles.exists(photoPath)
+      ? FileImage(File(photoPath!))
       : const AssetImage(AppAssets.defaultBackground);
   return ResizeImage.resizeIfNeeded(1200, null, source);
 }

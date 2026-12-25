@@ -7,6 +7,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_files.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/milestone.dart';
 import '../milestones/milestone_text.dart';
@@ -62,8 +63,7 @@ class ShareCard extends StatelessWidget {
     final isDone = progress.isComplete;
     final days = progress.daysRemaining < 0 ? 0 : progress.daysRemaining;
     final pct = progress.percentInt;
-    final hasPhoto =
-        profile.photoPath != null && File(profile.photoPath!).existsSync();
+    final hasPhoto = AppFiles.exists(profile.photoPath);
 
     const gold = AppColors.apricot;
     final onDark = AppColors.offWhite;

@@ -7,6 +7,7 @@ import '../../app/router/app_router.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/utils/app_files.dart';
 import '../../core/utils/sized_image.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/diary_controller.dart';
@@ -118,8 +119,7 @@ class _SoldierRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final hasPhoto =
-        soldier.photoPath != null && File(soldier.photoPath!).existsSync();
+    final hasPhoto = AppFiles.exists(soldier.photoPath);
     final progress = ref.read(computeServiceProgressProvider)(
       soldier,
       DateTime.now(),

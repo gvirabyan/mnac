@@ -8,6 +8,7 @@ import '../../core/constants/app_links.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_files.dart';
 
 /// A 9:16 story card carrying one message from the bell: its title large,
 /// its text under it, over the same picture as Home (the soldier's photo, or
@@ -46,7 +47,7 @@ class AnnouncementShareCard extends StatelessWidget {
     const ink = AppColors.offWhite;
     final hasTitle = title.isNotEmpty;
     final hasBody = body.isNotEmpty;
-    final hasPhoto = photoPath != null && File(photoPath!).existsSync();
+    final hasPhoto = AppFiles.exists(photoPath);
     // Short messages are set large; a long one steps down so it still fits.
     final long = (title.length + body.length) > 160;
 

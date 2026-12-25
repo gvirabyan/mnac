@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/app_files.dart';
 
 /// Full-bleed home background.
 ///
@@ -31,8 +32,7 @@ class HomeBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hasCustomImage =
-        customImagePath != null && File(customImagePath!).existsSync();
+    final hasCustomImage = AppFiles.exists(customImagePath);
     final ImageProvider image = hasCustomImage
         ? FileImage(File(customImagePath!))
         : const AssetImage(AppAssets.defaultBackground);

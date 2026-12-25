@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../core/utils/app_files.dart';
+
 /// Copies user-picked images into the app's documents directory so they
 /// persist independently of the original gallery file. Only the resulting
 /// path is stored; nothing leaves the device.
@@ -27,6 +29,7 @@ class ImageStorageService {
   /// Deletes a stored image if it exists (best-effort).
   Future<void> deleteIfExists(String? path) async {
     if (path == null) return;
+    AppFiles.forget(path);
     final file = File(path);
     if (await file.exists()) {
       await file.delete();

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/utils/app_files.dart';
 import '../../../core/utils/sized_image.dart';
 import '../../../services/image_storage_service.dart';
 
@@ -45,7 +46,7 @@ class PhotoPickerTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final hasPhoto = photoPath != null && File(photoPath!).existsSync();
+    final hasPhoto = AppFiles.exists(photoPath);
 
     return SizedBox.square(
       dimension: _size,
