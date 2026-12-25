@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +29,14 @@ const String _darkThemeAppliedKey = 'dark_theme_default_applied';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // The app's fonts ship in assets/google_fonts (the very files google_fonts
+  // would otherwise download on first launch), so text shows in its own face
+  // from the first frame, offline too. Their licence goes on the licences
+  // page with the rest.
+  LicenseRegistry.addLicense(() async* {
+    final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['google_fonts'], ofl);
+  });
   // The splash goes up on the very first frame, before anything is loaded,
   // so the OS launch screen only lasts as long as Flutter itself takes to
   // start; everything below is prepared while the dove flies.

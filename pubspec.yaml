@@ -180,6 +180,12 @@ flutter:
     # Plays on the discharge day, with the 100% card; bundled so it plays
     # offline too.
     - assets/audio/
+    # The fonts google_fonts uses, bundled so it never has to download
+    # them: Noto Serif/Sans Armenian, plus Noto Serif/Sans for Cyrillic.
+    # These are the exact files (same hash) it would fetch; to add a weight,
+    # take its hash from the google_fonts package and fetch
+    # https://fonts.gstatic.com/s/a/<hash>.ttf under the same naming.
+    - assets/google_fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
