@@ -585,25 +585,12 @@ class _CountdownHero extends ConsumerWidget {
 
     final content = countingDays
         ? [
-            // "523 օր" on one line, "մինչև տուն" under it.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                glowing(
-                  '${progress.daysRemaining}',
-                  theme.textTheme.displaySmall?.copyWith(height: 1.0),
-                ),
-                const SizedBox(width: AppSizes.xs),
-                Text(
-                  AppStrings.homeDaysUnit(progress.daysRemaining),
-                  style: theme.textTheme.titleMedium?.copyWith(color: muted),
-                ),
-              ],
+            glowing(
+              '${progress.daysRemaining}',
+              theme.textTheme.displaySmall?.copyWith(height: 1.0),
             ),
             Text(
-              AppStrings.homeDaysUntilHome,
+              AppStrings.shareDaysSuffix,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall?.copyWith(color: muted),
             ),
@@ -712,7 +699,7 @@ class _BreakdownCard extends ConsumerWidget {
     // number and label inside, not around the card.
     return RepaintBoundary(
       child: QuietCard(
-        blur: 3,
+        blur: 1.5,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSizes.lg,
           vertical: AppSizes.sm,
