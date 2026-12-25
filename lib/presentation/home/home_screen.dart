@@ -693,11 +693,13 @@ class _BreakdownCard extends ConsumerWidget {
       );
     }
 
-    // A quiet surface instead of the frosted glass card: no shadow or blur,
-    // just a faint fill and a hairline, so the numbers carry the card. The
-    // glow is on each number and label inside, not around the card.
+    // A quiet surface instead of the frosted glass card: no shadow, just a
+    // faint fill, a hairline and a light blur of the photo behind, so the
+    // numbers sit on a calm patch and carry the card. The glow is on each
+    // number and label inside, not around the card.
     return RepaintBoundary(
       child: QuietCard(
+        blur: 3,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSizes.lg,
           vertical: AppSizes.sm,
