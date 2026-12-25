@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import 'widgets/flying_logo.dart';
+import 'widgets/snowfall.dart';
 
 /// Backdrop base: warm charcoal at the top deepening to near-black at the
 /// bottom, so the screen has a direction of light rather than a flat fill.
@@ -46,8 +47,8 @@ const _vignetteGradient = RadialGradient(
 /// updates the splash too, with nothing to keep in sync by hand.
 const _logoAsset = 'assets/icon/icon_foreground.png';
 
-/// Animated startup splash: the logo dove flies in and lands in the centre of
-/// the screen (see [FlyingLogo]), the glow and the "Մնաց" wordmark below it
+/// Animated startup splash: snow falls (see [Snowfall]) while the logo dove
+/// flies in and lands in the centre of the screen (see [FlyingLogo]), the glow and the "Մնաց" wordmark below it
 /// come up as it touches down, and a band of light crosses the logo. Calls
 /// [onFinished] once that has fully played, so the caller can swap in the
 /// real app.
@@ -88,6 +89,12 @@ class _SplashScreenState extends State<SplashScreen> {
   // A last unhurried beat on the finished screen before handing off.
   static const _holdAfter = Duration(milliseconds: 600);
 
+  // The snow settles during that beat, so the screen is quite still by the
+  // time the app takes over: building Home holds the frames up for a
+  // moment, which falling snow would show as a stutter and a still screen
+  // hides.
+  static const _snowOutDuration = Duration(milliseconds: 450);
+
   // Hands off regardless if the sequence never reports back (say, an asset
   // that fails to decode), so the app can't get stuck behind the splash.
   // Well above the ~6.5 s the sequence takes, so a slow device never trips it.
@@ -112,6 +119,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
   bool _landed = false;
   bool _finished = false;
+
+  /// The snow is fading out ahead of the hand-over; [_snowGone] once it
+  /// has, and it stops.
+  bool _snowOut = false;
+  bool _snowGone = false;
   Timer? _holdTimer;
   Timer? _failsafeTimer;
 
@@ -133,6 +145,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _onLogoFinished() {
+    if (mounted) setState(() => _snowOut = true);
     _holdTimer = Timer(_holdAfter, _finish);
   }
 
@@ -177,6 +190,21 @@ class _SplashScreenState extends State<SplashScreen> {
             duration: _glowDuration,
             curve: Curves.easeInOut,
           ),
+          // Snow over the backdrop and behind the dove, coming in with the
+          // backdrop and fading out before the hand-over.
+          if (!_snowGone)
+            AnimatedOpacity(
+              opacity: _snowOut ? 0 : 1,
+              duration: _snowOutDuration,
+              curve: Curves.easeOut,
+              onEnd: () {
+                if (_snowOut && mounted) setState(() => _snowGone = true);
+              },
+              child: const Snowfall().animate().fadeIn(
+                duration: _backdropDuration,
+                curve: Curves.easeOut,
+              ),
+            ),
           Center(
             // Its own layer, so the flight and the light sweep repaint only
             // the logo, not the gradients behind it.
