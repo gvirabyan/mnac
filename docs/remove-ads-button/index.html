@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Անջատել գովազդը — варианты кнопки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --top:#1F1812; --bottom:#110D09; --surface:#17120E; --card:#241C16;
+    --ink:#F4EADB; --muted:#B7A792; --line:#3A2F25; --gold:#F2A900;
+    --sunset:linear-gradient(90deg,#8A3FD1,#D63384,#F0643C,#F2A900);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:#0b0806;color:var(--ink);font-family:"Noto Sans Armenian",system-ui,sans-serif;padding:32px 20px 60px}
+  h1{font:600 22px "Noto Sans Armenian";text-align:center;margin-bottom:6px}
+  .lead{color:var(--muted);text-align:center;font-size:14px;margin-bottom:28px}
+  .grid{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+  .option{width:330px}
+  .option h2{font-size:17px;font-weight:600;margin-bottom:4px}
+  .option p.note{color:var(--muted);font-size:13px;line-height:1.45;margin-bottom:12px;min-height:56px}
+  .phone{height:600px;border-radius:34px;border:6px solid #2a221b;overflow:hidden;position:relative;
+    background:linear-gradient(180deg,var(--top),var(--bottom));}
+  .bar{height:28px}
+  .appbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;font-size:20px;font-weight:600}
+  .content{padding:0 14px}
+  .group{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:4px 0;margin-bottom:16px}
+  .tile{display:flex;align-items:center;gap:14px;padding:14px 16px;font-size:15.5px;font-weight:600}
+  .tile .ic{width:22px;height:22px;color:var(--gold);flex:none}
+  .tile .chev{margin-left:auto;color:var(--muted)}
+  .tile small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+  .div{height:1px;background:rgba(255,255,255,.07);margin:0 16px}
+  .seg{display:flex;gap:6px;padding:4px 16px 14px}
+  .seg span{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--muted)}
+  .seg span.on{background:rgba(242,169,0,.18);color:var(--gold);font-weight:600}
+  svg{display:block}
+
+  /* A — sunset banner */
+  .a-card{position:relative;border-radius:22px;padding:16px;margin-bottom:16px;background:var(--sunset);
+    box-shadow:0 10px 28px -8px rgba(214,51,132,.55);display:flex;align-items:center;gap:14px;overflow:hidden}
+  .a-card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);
+    transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite 1s}
+  @keyframes shine{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  .a-ic{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+  .a-t{font-size:16.5px;font-weight:700;color:#fff}
+  .a-s{font-size:12.5px;color:rgba(255,255,255,.88);margin-top:2px}
+  .a-go{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#fff;color:#D63384;display:grid;place-items:center;flex:none;font-weight:700}
+
+  /* B — gold glow card */
+  .b-card{border-radius:22px;padding:16px;margin-bottom:16px;background:linear-gradient(135deg,rgba(242,169,0,.16),rgba(242,169,0,.04));
+    border:1.5px solid rgba(242,169,0,.75);box-shadow:0 0 0 4px rgba(242,169,0,.08),0 10px 30px -10px rgba(242,169,0,.55);
+    display:flex;align-items:center;gap:14px;animation:glow 3s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 6px rgba(242,169,0,.13),0 10px 34px -8px rgba(242,169,0,.75)}}
+  .b-ic{width:44px;height:44px;border-radius:14px;background:var(--gold);display:grid;place-items:center;flex:none;color:#1F1812}
+  .b-t{font-size:16px;font-weight:700}
+  .b-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .b-pill{margin-left:auto;background:var(--gold);color:#1F1812;font-weight:700;font-size:12px;padding:6px 10px;border-radius:999px;flex:none}
+
+  /* C — hero with benefits + button */
+  .c-card{border-radius:24px;padding:18px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+  .c-card::before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle,rgba(242,169,0,.35),transparent 70%)}
+  .c-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:1.6px;font-weight:700;color:var(--gold);margin-bottom:8px}
+  .c-t{font:600 20px "Noto Serif Armenian";margin-bottom:10px}
+  .c-li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--ink);margin:7px 0}
+  .c-li b{width:20px;height:20px;border-radius:50%;background:rgba(79,184,122,.18);color:#4FB87A;display:grid;place-items:center;font-size:12px;flex:none}
+  .c-btn{margin-top:14px;height:44px;border-radius:999px;background:var(--sunset);color:#fff;font-weight:700;font-size:15px;
+    display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px -8px rgba(214,51,132,.7)}
+
+  /* D — app bar pill + row */
+  .d-pill{display:flex;align-items:center;gap:6px;background:var(--sunset);color:#fff;font-size:13px;font-weight:700;
+    padding:7px 12px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(214,51,132,.8);animation:pop 3.5s ease-in-out infinite 1s}
+  @keyframes pop{0%,80%,100%{transform:scale(1)}88%{transform:scale(1.08)}}
+  .d-tile .ic{color:#fff;background:var(--sunset);border-radius:9px;padding:4px;width:30px;height:30px}
+  .d-tile .tag{margin-left:auto;font-size:11px;font-weight:700;color:#1F1812;background:var(--gold);padding:3px 8px;border-radius:999px}
+
+  .pick{margin-top:12px;text-align:center;font-size:14px;color:var(--gold);font-weight:600}
+  .now{opacity:.55}
+</style>
+</head>
+<body>
+<h1>Кнопка «Անջատել գովազդը» — 4 варианта</h1>
+<p class="lead">Экран «Настройки», тёмная тема приложения. Кнопка Pro есть только на iPhone. Слева — как сейчас.</p>
+
+<div class="grid">
+
+  <!-- NOW -->
+  <div class="option now">
+    <h2>Сейчас</h2>
+    <p class="note">Обычная строка, такая же, как «Язык» или «Уведомления». Легко пропустить.</p>
+    <div class="phone"><div class="bar"></div>
+      <div class="appbar">Կարգավորումներ</div>
+      <div class="content">
+        <div class="group"><div class="tile">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+          Անջատել գովազդը <span class="chev">›</span></div></div>
+        <div class="group"><div class="tile">🌐 Լեզու</div>
+          <div class="seg"><span class="on">Հայերեն</span><span>Русский</span><span>English</span></div></div>
+        <div class="group"><div class="tile">🔔 Ծանուցումներ <span class="chev">›</span></div></div>
+        <div class="group"><div class="tile">Պահուստավորում</div><div class="div"></div><div class="tile">Վերականգնում</div></div>
+      </div></div>
+  </div>
+
+  <!-- A -->
+  <div class="option">
+    <h2>A · Закатный баннер</h2>
+    <p class="note">Яркая карточка в «закатном» градиенте приложения. По ней раз в несколько секунд пробегает блик. Видна сразу, но не кричит.</p>
+    <div class="phone"><div class="bar"></div>
+      <div class="appbar">Կարգավորումներ</div>
+      <div class="content">
+        <div class="a-card">
+          <div class="a-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
+          <div><div class="a-t">Անջատել գովազդը</div><div class="a-s">Առանց գովազդի · 10 լուսանկար օրագրում</div></div>
+          <div class="a-go">›</div>
+        </div>
+        <div class="group"><div class="tile">🌐 Լեզու</div>
+          <div class="seg"><span class="on">Հայերեն</span><span>Русский</span><span>English</span></div></div>
+        <div class="group"><div class="tile">🔔 Ծանուցումներ <span class="chev">›</span></div></div>
+        <div class="group"><div class="tile">Պահուստավորում</div><div class="div"></div><div class="tile">Վերականգնում</div></div>
+      </div></div>
+    <div class="pick">Рекомендую</div>
+  </div>
+
+  <!-- B -->
+  <div class="option">
+    <h2>B · Золотая карточка</h2>
+    <p class="note">В основном золотом цвете приложения: золотая рамка, которая мягко «дышит», и значок «Pro» справа. Спокойнее, чем A, и ближе к стилю приложения.</p>
+    <div class="phone"><div class="bar"></div>
+      <div class="appbar">Կարգավորումներ</div>
+      <div class="content">
+        <div class="b-card">
+          <div class="b-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></div>
+          <div><div class="b-t">Անջատել գովազդը</div><div class="b-s">Հավելվածում գովազդ չի լինի</div></div>
+          <div class="b-pill">Pro</div>
+        </div>
+        <div class="group"><div class="tile">🌐 Լեզու</div>
+          <div class="seg"><span class="on">Հայերեն</span><span>Русский</span><span>English</span></div></div>
+        <div class="group"><div class="tile">🔔 Ծանուցումներ <span class="chev">›</span></div></div>
+        <div class="group"><div class="tile">Պահուստավորում</div><div class="div"></div><div class="tile">Վերականգնում</div></div>
+      </div></div>
+  </div>
+
+  <!-- C -->
+  <div class="option">
+    <h2>C · Большая карточка с выгодами</h2>
+    <p class="note">Сразу видно, что даёт Pro, и есть настоящая кнопка. Самый заметный вариант, но занимает больше места, и остальные настройки уходят ниже.</p>
+    <div class="phone"><div class="bar"></div>
+      <div class="appbar">Կարգավորումներ</div>
+      <div class="content">
+        <div class="c-card">
+          <div class="c-badge">★ PRO</div>
+          <div class="c-t">Առանց գովազդի</div>
+          <div class="c-li"><b>✓</b>Հավելվածում գովազդ չի լինի</div>
+          <div class="c-li"><b>✓</b>Մինչև 10 լուսանկար օրագրի ամեն գրառման մեջ</div>
+          <div class="c-btn">Անջատել գովազդը</div>
+        </div>
+        <div class="group"><div class="tile">🌐 Լեզու</div>
+          <div class="seg"><span class="on">Հայերեն</span><span>Русский</span><span>English</span></div></div>
+        <div class="group"><div class="tile">🔔 Ծանուցումներ <span class="chev">›</span></div></div>
+      </div></div>
+  </div>
+
+  <!-- D -->
+  <div class="option">
+    <h2>D · Значок «Pro» в шапке</h2>
+    <p class="note">Маленькая яркая кнопка «Pro» в углу заголовка, которая иногда подпрыгивает, плюс выделенная строка в списке. Почти не занимает места.</p>
+    <div class="phone"><div class="bar"></div>
+      <div class="appbar">Կարգավորումներ
+        <span class="d-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Pro</span></div>
+      <div class="content">
+        <div class="group"><div class="tile d-tile">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>
+          <div>Անջատել գովազդը<small>Առանց գովազդի</small></div><span class="tag">PRO</span></div></div>
+        <div class="group"><div class="tile">🌐 Լեզու</div>
+          <div class="seg"><span class="on">Հայերեն</span><span>Русский</span><span>English</span></div></div>
+        <div class="group"><div class="tile">🔔 Ծանուցումներ <span class="chev">›</span></div></div>
+        <div class="group"><div class="tile">Պահուստավորում</div><div class="div"></div><div class="tile">Վերականգնում</div></div>
+      </div></div>
+  </div>
+
+</div>
+</body>
+</html>
