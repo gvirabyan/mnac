@@ -99,32 +99,14 @@ class AnnouncementShareCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // The Mnac dove on the app icon's beige disc, so it reads
-                // as the app's badge over any photo.
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: const BoxDecoration(
-                    // The app icon's own beige ground (background_color_ios).
-                    color: Color(0xFFE0D3BE),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x40000000),
-                        blurRadius: 10,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: Image.asset(
-                    _logoAsset,
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.medium,
-                    semanticLabel: AppStrings.appName,
-                  ),
+                // The Mnac dove on its own, with no disc behind it.
+                Image.asset(
+                  _logoAsset,
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.medium,
+                  semanticLabel: AppStrings.appName,
                 ),
                 const Spacer(),
                 if (hasTitle)

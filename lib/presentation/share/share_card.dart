@@ -346,9 +346,10 @@ class _Header extends StatelessWidget {
   final String name;
   final int percent;
 
-  /// The app's own icon, so a shared card always shows whose it is.
-  static const _logoAsset = 'assets/icon/icon.png';
-  static const double _logoSize = 44;
+  /// The app's dove on its own, with no disc behind it, so a shared card
+  /// always shows whose it is.
+  static const _logoAsset = 'assets/icon/icon_foreground.png';
+  static const double _logoSize = 52;
 
   @override
   Widget build(BuildContext context) {
@@ -358,15 +359,13 @@ class _Header extends StatelessWidget {
       children: [
         // The Mnac logo, not the soldier's photo: the card already shows
         // the photo as its background, and the logo marks the app.
-        ClipOval(
-          child: Image.asset(
-            _logoAsset,
-            width: _logoSize,
-            height: _logoSize,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.medium,
-            semanticLabel: AppStrings.appName,
-          ),
+        Image.asset(
+          _logoAsset,
+          width: _logoSize,
+          height: _logoSize,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+          semanticLabel: AppStrings.appName,
         ),
         const SizedBox(width: AppSizes.sm),
         Expanded(
