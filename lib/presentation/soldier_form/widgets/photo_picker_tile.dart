@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/utils/sized_image.dart';
 import '../../../services/image_storage_service.dart';
 
 /// A compact round avatar that picks (and persists) a profile photo: a tap
@@ -65,8 +66,9 @@ class PhotoPickerTile extends ConsumerWidget {
                 child: CircleAvatar(
                   radius: _size / 2,
                   backgroundColor: scheme.surfaceContainerHighest,
+                  // Decoded for the circle, not at the photo's size.
                   backgroundImage: hasPhoto
-                      ? FileImage(File(photoPath!))
+                      ? coverSized(context, FileImage(File(photoPath!)), _size)
                       : null,
                   child: hasPhoto
                       ? null

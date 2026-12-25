@@ -7,6 +7,7 @@ import '../../app/router/app_router.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/utils/sized_image.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/state/soldiers_controller.dart';
@@ -142,8 +143,13 @@ class _SoldierRow extends ConsumerWidget {
               CircleAvatar(
                 radius: 22,
                 backgroundColor: theme.colorScheme.surface,
+                // Decoded for the 44 pt circle, not at the photo's size.
                 backgroundImage: hasPhoto
-                    ? FileImage(File(soldier.photoPath!))
+                    ? coverSized(
+                        context,
+                        FileImage(File(soldier.photoPath!)),
+                        44,
+                      )
                     : null,
                 child: hasPhoto
                     ? null
