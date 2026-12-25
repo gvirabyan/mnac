@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../app/router/app_router.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_strings.dart';
@@ -19,13 +18,14 @@ import '../../core/theme/app_gradients.dart';
 import '../../core/utils/app_files.dart';
 import '../../core/utils/date_utils.dart';
 import '../../domain/entities/milestone.dart';
+import '../../domain/entities/service_progress.dart';
+import '../../domain/entities/soldier_profile.dart';
 import 'milestone_text.dart';
 import '../home/home_controller.dart';
-import '../share/share_card_screen.dart';
+import '../share/share_card.dart';
 import '../shared/animations/attention_shine.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/instagram_glyph.dart';
-import '../shared/widgets/primary_button.dart';
 import '../../services/story_share_service.dart';
 import '../../services/widget_to_image.dart';
 import '../song/song_player_controller.dart';
@@ -101,8 +101,8 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
       // state, which is not allowed while the tree builds.
       WidgetsBinding.instance.addPostFrameCallback((_) => _playFinaleSong());
       _firePoppers();
-      _checkInstagram();
     }
+    _checkInstagram();
   }
 
   /// Pops both corners together just after the card lands, three times in
@@ -194,9 +194,16 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
     super.dispose();
   }
 
-  /// The picture part of the 100% card, shared as it is on screen.
+  /// The card on screen (the 100% postcard, or the story card of any other
+  /// milestone), shared as it is shown.
   final _finaleKey = GlobalKey();
   bool _sharingFinale = false;
+
+  /// The soldier and their progress as the dialog opened: the story card is
+  /// printed from them and holds still rather than ticking, so what is
+  /// shared is what was on screen.
+  late final SoldierProfile? _profile = ref.read(activeSoldierProvider);
+  late final ServiceProgress? _progress = ref.read(serviceProgressProvider);
 
   static const _storyShare = StoryShareService();
 
@@ -225,7 +232,7 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
   Future<void> _shareSheet(String path) => SharePlus.instance.share(
     ShareParams(
       files: [XFile(path)],
-      text: AppStrings.finaleShareText,
+      text: _isFinale ? AppStrings.finaleShareText : _milestoneCaption,
       subject: AppStrings.appName,
     ),
   );
@@ -240,7 +247,7 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
     try {
       final path = await captureBoundaryToPng(
         _finaleKey,
-        fileName: 'depitun_finale.png',
+        fileName: _isFinale ? 'depitun_finale.png' : 'depitun_milestone.png',
       );
       await action(path);
     } catch (_) {
@@ -254,47 +261,21 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
     }
   }
 
-  /// Opens the share-card preview with this milestone printed on the card,
-  /// over the soldier's own photo where one is set.
-  void _share() {
-    final profile = ref.read(activeSoldierProvider);
-    final progress = ref.read(serviceProgressProvider);
-    if (profile == null || progress == null) return;
-
-    // Replaces the dialog rather than stacking the preview on top of it:
-    // returning from the share sheet to a dialog about a milestone just
-    // shared reads as the app having lost its place.
-    Navigator.of(context)
-      ..pop()
-      ..push(
-        appPageRoute(
-          ShareCardScreen(
-            profile: profile,
-            progress: progress,
-            milestone: widget.milestone,
-          ),
-        ),
-      );
+  /// The line that goes out with a milestone's card, as the share screen
+  /// writes it.
+  String get _milestoneCaption {
+    final left = _progress?.daysRemaining ?? 0;
+    return AppStrings.milestoneShareText(
+      widget.milestone.displayTitle,
+      left < 0 ? 0 : left,
+    );
   }
-
-  /// The milestone in a few characters, as on its card in the list.
-  String get _badge => switch (widget.milestone.kind) {
-    MilestoneKind.percent => '${widget.milestone.value}%',
-    MilestoneKind.daysServed =>
-      '${widget.milestone.value} ${AppStrings.milestoneUnitDays}',
-    MilestoneKind.daysRemaining =>
-      '${AppStrings.milestoneUnitLeft} ${widget.milestone.value}',
-    MilestoneKind.custom => AppStrings.customMilestoneBadge,
-  };
 
   /// The last one, 100%: the discharge day gets its own, larger card.
   bool get _isFinale => widget.milestone.isFinale;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = theme.colorScheme.primary;
-
     return Stack(
       alignment: Alignment.topCenter,
       children: [
@@ -309,113 +290,18 @@ class _MilestoneCelebrationState extends ConsumerState<_MilestoneCelebration> {
               onStory: _instagramAvailable ? _shareFinaleToStory : null,
             ),
           )
-        else
-          Center(
-            child: Dialog(
-              backgroundColor: theme.colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-              ),
-              // Scrollable so the dialog still fits on a short screen at the
-              // largest font scale the app offers, instead of overflowing.
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSizes.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // The trophy sits in an accent halo so it reads as an
-                    // emblem rather than a loose icon on the surface.
-                    Container(
-                      width: 108,
-                      height: 108,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.22),
-                            accent.withValues(alpha: 0),
-                          ],
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child:
-                          Icon(
-                                Icons.emoji_events_rounded,
-                                size: 72,
-                                color: accent,
-                              )
-                              .animate()
-                              .scale(duration: 500.ms, curve: Curves.elasticOut)
-                              .then()
-                              .shimmer(duration: 1200.ms),
-                    ),
-                    const SizedBox(height: AppSizes.md),
-                    Text(
-                      widget.alreadyReached
-                          ? AppStrings.milestoneReachedToday
-                          : AppStrings.milestoneReached,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        letterSpacing: 1.6,
-                      ),
-                    ),
-                    const SizedBox(height: AppSizes.sm),
-                    // The milestone's name in the app's sunset: the one line
-                    // of the dialog that is the news.
-                    ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: AppGradients.sunset.createShader,
-                      child: Text(
-                        widget.milestone.displayTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSizes.sm),
-                    Text(
-                      widget.milestone.displayMessage,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppSizes.md),
-                    Wrap(
-                      spacing: AppSizes.xs,
-                      runSpacing: AppSizes.xs,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        _Chip(
-                          icon: Icons.military_tech_rounded,
-                          label: _badge,
-                          filled: true,
-                        ),
-                        _Chip(
-                          icon: Icons.event_available_rounded,
-                          label: AppDateUtils.formatLong(
-                            widget.milestone.estimatedDate,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSizes.xl),
-                    PrimaryButton(
-                      label: AppStrings.milestoneShare,
-                      icon: Icons.ios_share_rounded,
-                      onPressed: _share,
-                    ),
-                    const SizedBox(height: AppSizes.xxs),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(AppStrings.milestoneClose),
-                    ),
-                  ],
-                ),
-              ),
+        else if (_profile != null && _progress != null)
+          _MilestoneStoryCard(
+            captureKey: _finaleKey,
+            card: ShareCard(
+              profile: _profile!,
+              progress: _progress!,
+              milestone: widget.milestone,
             ),
+            sharing: _sharingFinale,
+            onShare: () => _withFinalePicture(_shareSheet),
+            onStory: _instagramAvailable ? _shareFinaleToStory : null,
+            onClose: () => Navigator.of(context).pop(),
           ),
         // Last in the stack, so the confetti falls over the dialog rather
         // than behind it; it ignores touches so the buttons still work.
@@ -960,45 +846,172 @@ List<Widget> _rise(
   return (text.substring(0, end.end).trim(), text.substring(end.end).trim());
 }
 
-/// A small pill carrying one fact about the milestone: what it counts, and
-/// the day it fell on.
-class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.label, this.filled = false});
+/// Any milestone but the last, shown as the very card it is shared as: the
+/// story card of the share screen, with the soldier's photo and the
+/// milestone on it, so the moment looks the way it will be posted. Share
+/// sends this card as it is; Instagram Stories (only with Instagram on the
+/// phone) goes straight to the composer.
+class _MilestoneStoryCard extends StatelessWidget {
+  const _MilestoneStoryCard({
+    required this.captureKey,
+    required this.card,
+    required this.sharing,
+    required this.onShare,
+    required this.onClose,
+    this.onStory,
+  });
 
-  final IconData icon;
-  final String label;
-  final bool filled;
+  final GlobalKey captureKey;
+  final Widget card;
+  final bool sharing;
+  final VoidCallback onShare;
+  final VoidCallback onClose;
+  final VoidCallback? onStory;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = theme.colorScheme.primary;
-    final foreground = filled ? accent : theme.colorScheme.onSurfaceVariant;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.sm,
-        vertical: AppSizes.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: filled
-            ? accent.withValues(alpha: 0.14)
-            : theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-        border: filled
-            ? Border.all(color: accent.withValues(alpha: 0.4))
-            : null,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: AppSizes.iconSm, color: foreground),
-          const SizedBox(width: AppSizes.xxs),
-          Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(color: foreground),
+    final still = MediaQuery.of(context).disableAnimations;
+    final scheme = theme.colorScheme;
+    final label = theme.textTheme.labelLarge?.copyWith(fontSize: 14);
+    final buttons = <Widget>[
+      AttentionShine(
+        period: const Duration(seconds: 5),
+        delay: const Duration(milliseconds: 1500),
+        lightStrength: 0.5,
+        pop: 0.03,
+        enabled: !sharing,
+        child: FilledButton.icon(
+          onPressed: sharing ? null : onShare,
+          icon: const Icon(Icons.ios_share_rounded, size: 16),
+          label: Text(AppStrings.milestoneShare),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(40),
+            padding: EdgeInsets.zero,
+            shape: const StadiumBorder(),
+            textStyle: label,
           ),
-        ],
+        ),
+      ),
+      if (onStory != null) ...[
+        const SizedBox(height: AppSizes.xxs + 2),
+        Opacity(
+          opacity: sharing ? 0.6 : 1,
+          child: Material(
+            color: Colors.transparent,
+            shape: const StadiumBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              height: 40,
+              decoration: const BoxDecoration(
+                gradient: AppGradients.instagram,
+              ),
+              child: InkWell(
+                onTap: sharing ? null : onStory,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const InstagramGlyph(
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: AppSizes.xs),
+                    Text(
+                      AppStrings.shareToInstagramStory,
+                      style: label?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+      TextButton(
+        onPressed: onClose,
+        style: TextButton.styleFrom(
+          minimumSize: const Size.fromHeight(36),
+          padding: EdgeInsets.zero,
+          shape: const StadiumBorder(),
+          foregroundColor: scheme.onSurfaceVariant,
+          textStyle: label?.copyWith(fontSize: 13),
+        ),
+        child: Text(AppStrings.milestoneClose),
+      ),
+    ];
+
+    // One card: the story picture across the top, the buttons on the card's
+    // own surface under it. Only the picture is captured and shared. Sized
+    // so the whole card fits the screen: the picture keeps its 9:16 and
+    // gives up width when the screen is short.
+    final panelHeight = (onStory != null ? 46.0 : 0) + 40 + 36 + 28;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.xl,
+          AppSizes.lg,
+          AppSizes.xl,
+          AppSizes.lg,
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = math.min(
+              math.min(box.maxWidth, 360.0),
+              (box.maxHeight - panelHeight) * ShareCard.size.aspectRatio,
+            );
+            Widget framed = SizedBox(
+              width: width,
+              child: Material(
+                color: scheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: ShareCard.size.aspectRatio,
+                      // The boundary wraps the card at its own size, so it
+                      // is captured at full story resolution however small
+                      // it is shown.
+                      child: FittedBox(
+                        child: RepaintBoundary(key: captureKey, child: card),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSizes.md,
+                        AppSizes.sm + 2,
+                        AppSizes.md,
+                        AppSizes.xxs,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: buttons,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            if (!still) {
+              framed = framed
+                  .animate()
+                  .fadeIn(duration: 250.ms)
+                  .scale(
+                    begin: const Offset(0.92, 0.92),
+                    duration: 450.ms,
+                    curve: Curves.easeOutBack,
+                  );
+            }
+            return Center(child: framed);
+          },
+        ),
       ),
     );
   }
