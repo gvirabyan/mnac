@@ -585,12 +585,25 @@ class _CountdownHero extends ConsumerWidget {
 
     final content = countingDays
         ? [
-            glowing(
-              '${progress.daysRemaining}',
-              theme.textTheme.displaySmall?.copyWith(height: 1.0),
+            // "523 օր" on one line, "մինչև տուն" under it.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                glowing(
+                  '${progress.daysRemaining}',
+                  theme.textTheme.displaySmall?.copyWith(height: 1.0),
+                ),
+                const SizedBox(width: AppSizes.xs),
+                Text(
+                  AppStrings.homeDaysUnit(progress.daysRemaining),
+                  style: theme.textTheme.titleMedium?.copyWith(color: muted),
+                ),
+              ],
             ),
             Text(
-              AppStrings.shareDaysSuffix,
+              AppStrings.homeDaysUntilHome,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall?.copyWith(color: muted),
             ),

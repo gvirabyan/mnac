@@ -775,6 +775,20 @@ abstract final class AppStrings {
   static String get shareButton =>
       _t('Կիսվել պատկերով', 'Поделиться картинкой', 'Share as a picture');
   static String get shareToInstagramStory => 'Instagram Stories';
+  /// The word beside the days in Home's ring, agreeing with [n]: "օր" /
+  /// "день, дня, дней" / "day, days".
+  static String homeDaysUnit(int n) {
+    final ru = (n % 10 == 1 && n % 100 != 11)
+        ? 'день'
+        : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14))
+        ? 'дня'
+        : 'дней';
+    return _t('օր', ru, n == 1 ? 'day' : 'days');
+  }
+
+  /// Under the days in Home's ring, finishing "523 օր".
+  static String get homeDaysUntilHome =>
+      _t('մինչև տուն', 'до дома', 'until home');
   static String get shareDaysSuffix =>
       _t('օր մինչև տուն', 'дней до дома', 'days until home');
   static String get shareDischargeLabel =>
