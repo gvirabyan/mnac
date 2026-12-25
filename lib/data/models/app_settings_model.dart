@@ -72,9 +72,9 @@ class AppSettingsModel {
         backgroundImagePath:
             AppFiles.relocate(json['backgroundImagePath'] as String?),
         notificationsEnabled: json['notificationsEnabled'] as bool? ?? false,
-        dailyReminderEnabled: json['dailyReminderEnabled'] as bool? ?? false,
+        dailyReminderEnabled: json['dailyReminderEnabled'] as bool? ?? true,
         dailyReminderMinutes:
-            (json['dailyReminderMinutes'] as num?)?.toInt() ?? 19 * 60,
+            (json['dailyReminderMinutes'] as num?)?.toInt() ?? 23 * 60,
         milestoneNotificationsEnabled:
             json['milestoneNotificationsEnabled'] as bool? ?? true,
         unlockedMilestones: _unlockedMilestones(json['unlockedMilestones']),

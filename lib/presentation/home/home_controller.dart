@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/utils/daily_quote.dart';
-import '../../core/utils/quote_bag.dart';
+import '../../core/utils/quote_plan.dart';
 import '../../domain/entities/service_progress.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
@@ -56,18 +55,6 @@ final quotesProvider = FutureProvider<List<String>>((ref) {
   return loadQuotes(language);
 });
 
-/// This install's seed for the order of the daily quotes, made once at
-/// random and kept, so each phone gets its own order (see [DailyQuote]).
-final quoteSeedProvider = Provider<int>((ref) {
-  const key = 'daily_quote_seed';
-  final prefs = ref.watch(sharedPreferencesProvider);
-  final saved = prefs.getInt(key);
-  if (saved != null) return saved;
-  final seed = Random().nextInt(1 << 31);
-  prefs.setInt(key, seed);
-  return seed;
-});
-
 /// Ordinal of the current local day. Emits immediately, then re-emits just
 /// after each local midnight so date-derived UI (the daily quote) advances at
 /// 00:00 without needing an app restart.
@@ -85,29 +72,14 @@ final epochDayProvider = StreamProvider.autoDispose<int>((ref) async* {
   }
 });
 
-/// The motivational quote Home shows: picked at random on the first launch
-/// of each day and kept until midnight. No quote comes back until every one
-/// has been shown (see [QuoteBag]). The pick is saved, so reopening the app
-/// the same day shows the same one.
+/// The word of the day Home shows: random, kept all day, and no quote back
+/// until every one has been shown. It comes from [QuotePlan], the same place
+/// the 23:00 notification takes it from, so the two always agree.
 final quoteOfTheDayProvider = Provider.autoDispose<String?>((ref) {
   final quotes = ref.watch(quotesProvider).value;
   if (quotes == null || quotes.isEmpty) return null;
   final day = ref.watch(epochDayProvider).value ??
       DailyQuote.dayOrdinal(DateTime.now());
-  final n = quotes.length;
-
-  const dayKey = 'home_quote_day';
-  const indexKey = 'home_quote_index';
   final prefs = ref.watch(sharedPreferencesProvider);
-  final savedIndex = prefs.getInt(indexKey);
-  if (prefs.getInt(dayKey) == day && savedIndex != null) {
-    return quotes[savedIndex % n];
-  }
-
-  final i = QuoteBag(prefs, 'home_quote_shown')
-      .next(n, avoid: savedIndex == null ? null : savedIndex % n);
-  prefs
-    ..setInt(dayKey, day)
-    ..setInt(indexKey, i);
-  return quotes[i];
+  return quotes[QuotePlan(prefs).indexFor(day, quotes.length)];
 });

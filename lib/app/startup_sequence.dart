@@ -106,5 +106,9 @@ Future<void> _askForNotificationsOnce(
   await prefs.setBool(_notificationsAskedKey, true);
   if (!granted) return;
 
-  await settings.setNotificationsEnabled(true);
+  // The notification of the day comes on with them, as the switch in the
+  // settings does: it has no switch of its own.
+  await settings.update(
+    (s) => s.copyWith(notificationsEnabled: true, dailyReminderEnabled: true),
+  );
 }

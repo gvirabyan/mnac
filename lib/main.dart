@@ -27,6 +27,10 @@ import 'services/push_service.dart';
 /// Set once everyone already on the app has been moved onto the dark theme.
 const String _darkThemeAppliedKey = 'dark_theme_default_applied';
 
+/// Set once everyone already on the app has had the notification of the day
+/// switched on and moved to 23:00.
+const String _dailyAt23AppliedKey = 'daily_reminder_23_applied';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // The app's fonts ship in assets/google_fonts (the very files google_fonts
@@ -126,6 +130,24 @@ Future<Widget> _prepare() async {
       await settingsRepo.save(settings);
     }
     await prefs.setBool(_darkThemeAppliedKey, true);
+  }
+  // The notification of the day used to be off for almost everyone: allowing
+  // notifications on the first launch switched on notifications but not it,
+  // and there is no switch of its own to turn it on. It now comes every day
+  // at 23:00, so it is switched on and moved there once for everyone who
+  // already had the app. It still needs notifications to be allowed. The app
+  // offers no choice of time, so no one's own time is overwritten.
+  if (!(prefs.getBool(_dailyAt23AppliedKey) ?? false)) {
+    if (!isFreshInstall &&
+        (!settings.dailyReminderEnabled ||
+            settings.dailyReminderMinutes != 23 * 60)) {
+      settings = settings.copyWith(
+        dailyReminderEnabled: true,
+        dailyReminderMinutes: 23 * 60,
+      );
+      await settingsRepo.save(settings);
+    }
+    await prefs.setBool(_dailyAt23AppliedKey, true);
   }
   AppStrings.language = settings.language;
 

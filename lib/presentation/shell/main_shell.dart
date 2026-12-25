@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/utils/quote_plan.dart';
 import '../../domain/entities/milestone.dart';
 import '../../services/app_update_service.dart';
 import '../../services/home_widget_service.dart';
@@ -199,13 +200,13 @@ class _MainShellState extends ConsumerState<MainShell>
     final soldier = ref.read(activeSoldierProvider);
     final settings = ref.read(settingsControllerProvider);
     final quotes = ref.read(quotesProvider).value ?? const <String>[];
+    final plan = QuotePlan(ref.read(sharedPreferencesProvider));
     await ref
         .read(notificationServiceProvider)
         .sync(
           soldier: soldier,
           settings: settings,
-          quotes: quotes,
-          quoteSeed: ref.read(quoteSeedProvider),
+          quoteFor: (day) => plan.quoteFor(quotes, day),
         );
     final soldiers = ref.read(soldiersControllerProvider).soldiers;
     // The widget always shows list index 0 (Android's "next" button pages

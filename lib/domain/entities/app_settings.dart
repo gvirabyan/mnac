@@ -40,8 +40,10 @@ class AppSettings {
     this.animationLevel = AnimationLevel.full,
     this.backgroundImagePath,
     this.notificationsEnabled = false,
-    this.dailyReminderEnabled = false,
-    this.dailyReminderMinutes = 19 * 60, // 19:00, minutes since midnight
+    // The notification of the day comes with notifications themselves: there
+    // is no separate switch for it.
+    this.dailyReminderEnabled = true,
+    this.dailyReminderMinutes = 23 * 60, // 23:00, minutes since midnight
     this.milestoneNotificationsEnabled = true,
     this.unlockedMilestones = const <String, Set<String>>{},
   });

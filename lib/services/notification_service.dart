@@ -6,7 +6,6 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../core/l10n/app_strings.dart';
-import '../core/utils/daily_quote.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/soldier_profile.dart';
 import '../domain/usecases/compute_milestones.dart';
@@ -15,12 +14,11 @@ import '../domain/usecases/compute_service_progress.dart';
 
 /// Schedules local, offline notifications:
 ///
-/// * A daily "inactivity" reminder at the chosen time (default 19:00): a batch
-///   of one-shot notifications for the next [_dailyDays] days is scheduled, and
-///   re-topped on every app open. Because we re-schedule from *tomorrow* on each
-///   open (cancelling the whole range first), today's reminder is cancelled the
-///   moment the user opens the app — so it only fires on days the app was not
-///   opened by the reminder time.
+/// * The notification of the day, every day at the set time (23:00): the
+///   chosen soldier's name over the days left and the word of the day. A
+///   batch of one-shot notifications for the next [_dailyDays] days is
+///   scheduled and re-topped on every app open, starting today when the time
+///   is still ahead, so it comes whether or not the app was opened that day.
 /// * Milestone notifications, pre-scheduled at each upcoming milestone date.
 ///
 /// All scheduling is inexact (no exact-alarm permission) and best-effort: any
@@ -166,8 +164,7 @@ class NotificationService {
   Future<void> sync({
     required SoldierProfile? soldier,
     required AppSettings settings,
-    required List<String> quotes,
-    required int quoteSeed,
+    required String? Function(DateTime day) quoteFor,
   }) async {
     try {
       await _cancelRange(_dailyBase, _dailyWindow);
@@ -176,7 +173,7 @@ class NotificationService {
       if (!settings.notificationsEnabled || soldier == null) return;
 
       if (settings.dailyReminderEnabled) {
-        await _scheduleDaily(soldier, settings, quotes, quoteSeed);
+        await _scheduleDaily(soldier, settings, quoteFor);
       }
       if (settings.milestoneNotificationsEnabled) {
         await _scheduleMilestones(soldier);
@@ -189,15 +186,17 @@ class NotificationService {
   Future<void> _scheduleDaily(
     SoldierProfile soldier,
     AppSettings settings,
-    List<String> quotes,
-    int quoteSeed,
+    String? Function(DateTime day) quoteFor,
   ) async {
     final now = tz.TZDateTime.now(tz.local);
     final hour = settings.dailyReminderMinutes ~/ 60;
     final minute = settings.dailyReminderMinutes % 60;
+    final name = soldier.name?.trim();
+    final title = name == null || name.isEmpty ? AppStrings.appName : name;
 
-    // Start from tomorrow: the user just opened the app, so today is satisfied.
-    for (var offset = 1; offset <= _dailyDays; offset++) {
+    // From today, when its time is still ahead: it comes every day, opened
+    // or not.
+    for (var offset = 0; offset < _dailyDays; offset++) {
       final day = now.add(Duration(days: offset));
       final when =
           tz.TZDateTime(tz.local, day.year, day.month, day.day, hour, minute);
@@ -209,23 +208,18 @@ class NotificationService {
       );
       if (progress.isComplete) continue;
 
-      // This install's quote for that day, in its own shuffled order.
-      final quote = DailyQuote.pick(
-            quotes,
-            DailyQuote.dayOrdinal(day),
-            quoteSeed,
-          ) ??
-          '';
+      // That day's word, the same one Home shows on the day.
+      final quote = quoteFor(day) ?? '';
       final body = quote.isEmpty
           ? AppStrings.daysLeftBody(progress.daysRemaining)
           : '${AppStrings.daysLeftBody(progress.daysRemaining)} · $quote';
 
       await _plugin.zonedSchedule(
         id: _dailyBase + offset,
-        title: AppStrings.appName,
+        title: title,
         body: body,
         scheduledDate: when,
-        notificationDetails: _details,
+        notificationDetails: _detailsWithLongText(body),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
@@ -300,6 +294,20 @@ class NotificationService {
       await _plugin.cancel(id: base + i);
     }
   }
+
+  /// [_details], with the whole of a long [body] shown once the
+  /// notification is opened out on Android, rather than cut at one line.
+  NotificationDetails _detailsWithLongText(String body) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          AppStrings.notifChannelName,
+          channelDescription: AppStrings.notifChannelDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+        iOS: _details.iOS,
+      );
 
   NotificationDetails get _details => NotificationDetails(
         android: AndroidNotificationDetails(
