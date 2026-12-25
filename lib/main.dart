@@ -90,14 +90,19 @@ class _BootState extends State<_Boot> {
 /// Everything the app needs before its first real frame: Firebase, local
 /// storage, settings, soldiers, notifications and the day's quotes. Returns
 /// the app, wired up with all of it.
+///
+/// Steps that don't need each other run side by side, so the splash waits
+/// for the slowest of them rather than for all of them in a row: Firebase,
+/// local storage and the documents folder first; then, once the settings
+/// have given the language, the notifications (whose channel is named in
+/// it), the soldiers and the quotes.
 Future<Widget> _prepare() async {
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
   // Initialize local storage and preload data so the first frame is correct.
-  final prefs = await SharedPreferences.getInstance();
-  await AppFiles.init();
+  final (_, prefs, _) = await (
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+    SharedPreferences.getInstance(),
+    AppFiles.init(),
+  ).wait;
   final dataSource = LocalPrefsDataSource(prefs);
   final settingsRepo = SettingsRepositoryImpl(dataSource);
   // Nothing saved yet means a fresh install, which follows the phone's
@@ -122,14 +127,28 @@ Future<Widget> _prepare() async {
     }
     await prefs.setBool(_darkThemeAppliedKey, true);
   }
-  final soldiersRepo = SoldiersRepositoryImpl(dataSource);
-  final soldiers = await soldiersRepo.loadAll();
-
   AppStrings.language = settings.language;
-  final activeId = await soldiersRepo.loadActiveId();
 
+  final soldiersRepo = SoldiersRepositoryImpl(dataSource);
   final notifications = NotificationService();
-  await notifications.init();
+  // Preload motivational quotes so the home quote shows on the very first frame
+  // (returning a non-Future from overrideWith makes the value available
+  // synchronously, avoiding an empty banner right after adding a soldier).
+  // Guarded so a malformed asset degrades to lazy loading instead of crashing.
+  Future<List<String>?> preloadQuotes() async {
+    try {
+      return await loadQuotes(settings.language);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  final (soldiers, activeId, _, quotes) = await (
+    soldiersRepo.loadAll(),
+    soldiersRepo.loadActiveId(),
+    notifications.init(),
+    preloadQuotes(),
+  ).wait;
 
   // Broadcast pushes. Only the listener here — joining the topic raises the
   // notification prompt on iOS, which belongs with the rest of the startup
@@ -142,17 +161,6 @@ Future<Widget> _prepare() async {
   // run from RootGate once the splash is done.
   final interstitialAds =
       InterstitialAdService(prefs, isFreshInstall: isFreshInstall);
-
-  // Preload motivational quotes so the home quote shows on the very first frame
-  // (returning a non-Future from overrideWith makes the value available
-  // synchronously, avoiding an empty banner right after adding a soldier).
-  // Guarded so a malformed asset degrades to lazy loading instead of crashing.
-  List<String>? quotes;
-  try {
-    quotes = await loadQuotes(settings.language);
-  } catch (_) {
-    quotes = null;
-  }
 
   return ProviderScope(
     overrides: [
