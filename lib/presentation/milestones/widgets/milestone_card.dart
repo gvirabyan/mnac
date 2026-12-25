@@ -33,6 +33,12 @@ class MilestoneCard extends StatelessWidget {
       MilestoneKind.percent => ('${milestone.value}%', null),
       MilestoneKind.daysServed =>
         ('${milestone.value}', AppStrings.milestoneUnitDays),
+      // Twelve months reads as one year.
+      MilestoneKind.monthsServed => milestone.value % 12 == 0
+          ? ('${milestone.value ~/ 12}', AppStrings.milestoneUnitYears)
+          : ('${milestone.value}', AppStrings.milestoneUnitMonths(
+              milestone.value,
+            )),
       MilestoneKind.daysRemaining =>
         ('${milestone.value}', AppStrings.milestoneUnitLeft),
       MilestoneKind.custom => (null, null),

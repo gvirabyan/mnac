@@ -314,6 +314,12 @@ abstract final class AppStrings {
   /// Unit shown under a milestone's number: days served, days left.
   static String get milestoneUnitDays => _t('օր', 'дней', 'days');
   static String get milestoneUnitLeft => _t('մնաց', 'осталось', 'left');
+  static String milestoneUnitMonths(int n) => _t(
+    'ամիս',
+    n == 1 ? 'месяц' : (n >= 2 && n <= 4 ? 'месяца' : 'месяцев'),
+    n == 1 ? 'month' : 'months',
+  );
+  static String get milestoneUnitYears => _t('տարի', 'год', 'year');
 
   // The user's own achievements.
   static String get customMilestoneAdd =>

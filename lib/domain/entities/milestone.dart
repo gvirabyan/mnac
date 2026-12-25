@@ -6,6 +6,11 @@ enum MilestoneKind {
   /// Whole days served since the start.
   daysServed,
 
+  /// Whole calendar months served: the same day of the month as the start,
+  /// so a service begun on 10 October reaches six months on 10 April,
+  /// however long the months in between.
+  monthsServed,
+
   /// Whole days left until discharge.
   daysRemaining,
 
@@ -65,7 +70,8 @@ class MilestoneDefinition {
 
   final MilestoneKind kind;
 
-  /// Percent for [MilestoneKind.percent], otherwise a number of days.
+  /// Percent for [MilestoneKind.percent], months for
+  /// [MilestoneKind.monthsServed], otherwise a number of days.
   final int value;
 }
 
@@ -79,12 +85,16 @@ abstract final class MilestoneCatalog {
   MilestoneCatalog._();
 
   static const List<MilestoneDefinition> all = [
-    // Days served.
-    MilestoneDefinition('day30', MilestoneKind.daysServed, 30),
+    // Time served. The first month, half a year and a year count calendar
+    // months from the start date, not 30, 180 and 365 days, which drift a
+    // day or more from the real date. They keep their old ids: the rule is
+    // the same milestone on its true date, and a new id would celebrate
+    // again what is already celebrated.
+    MilestoneDefinition('day30', MilestoneKind.monthsServed, 1),
     MilestoneDefinition('day100', MilestoneKind.daysServed, 100),
-    MilestoneDefinition('day180', MilestoneKind.daysServed, 180),
+    MilestoneDefinition('day180', MilestoneKind.monthsServed, 6),
     MilestoneDefinition('day300', MilestoneKind.daysServed, 300),
-    MilestoneDefinition('day365', MilestoneKind.daysServed, 365),
+    MilestoneDefinition('day365', MilestoneKind.monthsServed, 12),
     MilestoneDefinition('day500', MilestoneKind.daysServed, 500),
     // Days left.
     MilestoneDefinition('left300', MilestoneKind.daysRemaining, 300),

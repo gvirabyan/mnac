@@ -16,7 +16,7 @@ class ComputeMilestones {
     final milestones = <Milestone>[];
 
     for (final def in MilestoneCatalog.all) {
-      if (!_applies(def, progress.totalDays)) continue;
+      if (!_applies(def, progress)) continue;
       final unlocked = _isUnlocked(def, progress);
       milestones.add(
         Milestone(
@@ -65,7 +65,7 @@ class ComputeMilestones {
   /// The ids currently unlocked for the given progress.
   Set<String> unlockedIds(ServiceProgress progress) => {
         for (final def in MilestoneCatalog.all)
-          if (_applies(def, progress.totalDays) && _isUnlocked(def, progress))
+          if (_applies(def, progress) && _isUnlocked(def, progress))
             def.id,
         for (final custom in progress.customMilestones)
           if (_isCustomUnlocked(custom, progress)) custom.milestoneId,
@@ -74,7 +74,7 @@ class ComputeMilestones {
   static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
   static int _tieRank(MilestoneKind kind) => switch (kind) {
-        MilestoneKind.daysServed => 0,
+        MilestoneKind.daysServed || MilestoneKind.monthsServed => 0,
         MilestoneKind.daysRemaining => 1,
         MilestoneKind.percent => 2,
         MilestoneKind.custom => 3,
@@ -88,13 +88,18 @@ class ComputeMilestones {
   ) =>
       !progress.now.isBefore(_dayOf(custom.date));
 
-  /// Whether a milestone can occur at all within a service of [totalDays].
+  /// Whether a milestone can occur at all within this service.
   ///
-  /// A day count equal to the whole term is excluded along with anything
-  /// longer: it would land on the discharge date and say the same thing as
-  /// 100%.
-  static bool _applies(MilestoneDefinition def, int totalDays) =>
-      def.kind == MilestoneKind.percent || def.value < totalDays;
+  /// One that would fall on the discharge day is excluded along with any
+  /// later: it would say the same thing as 100%.
+  static bool _applies(MilestoneDefinition def, ServiceProgress progress) =>
+      switch (def.kind) {
+        MilestoneKind.percent => true,
+        MilestoneKind.monthsServed => _dayOf(
+          _dateOf(def, progress),
+        ).isBefore(_dayOf(progress.end)),
+        _ => def.value < progress.totalDays,
+      };
   /// Reached once its date has come. One rule for every kind, so a card
   /// never shows as opened on a day still ahead, and the notification and
   /// the day's celebration land on the day it actually opened. Guarded on
@@ -115,6 +120,7 @@ class ComputeMilestones {
           ),
         MilestoneKind.daysServed =>
           progress.start.add(Duration(days: def.value)),
+        MilestoneKind.monthsServed => _addMonths(progress.start, def.value),
         // The day the countdown first reads [value]: it rounds down, so
         // "100 days left" shows from the moment less than 101 remain.
         MilestoneKind.daysRemaining =>
@@ -124,4 +130,23 @@ class ComputeMilestones {
         MilestoneKind.custom =>
           throw ArgumentError.value(def.id, 'def', 'not a catalogue kind'),
       };
+
+  /// [months] calendar months after [from], on the same day of the month at
+  /// the same time. A day the target month doesn't have falls back to its
+  /// last day: a month after 31 January is 28 (or 29) February.
+  static DateTime _addMonths(DateTime from, int months) {
+    final firstOfTarget = DateTime(from.year, from.month + months);
+    final lastDay =
+        DateTime(firstOfTarget.year, firstOfTarget.month + 1, 0).day;
+    return DateTime(
+      firstOfTarget.year,
+      firstOfTarget.month,
+      from.day > lastDay ? lastDay : from.day,
+      from.hour,
+      from.minute,
+      from.second,
+      from.millisecond,
+      from.microsecond,
+    );
+  }
 }

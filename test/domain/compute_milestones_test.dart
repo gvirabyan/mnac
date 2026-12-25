@@ -62,6 +62,26 @@ void main() {
     expect(ids, contains('left300'));
   });
 
+  test('month milestones fall on the same day of the month as the start',
+      () {
+    final start = DateTime(2025, 10, 10, 9);
+    final progress = computeProgress(profile(start), DateTime(2026, 1, 1));
+    final byId = {for (final m in computeMilestones(progress)) m.id: m};
+
+    expect(byId['day30']!.estimatedDate, DateTime(2025, 11, 10, 9));
+    expect(byId['day180']!.estimatedDate, DateTime(2026, 4, 10, 9));
+    expect(byId['day365']!.estimatedDate, DateTime(2026, 10, 10, 9));
+  });
+
+  test('a month after the 31st is the last day of a shorter month', () {
+    final start = DateTime(2026, 1, 31);
+    final progress = computeProgress(profile(start), DateTime(2026, 2, 1));
+    final byId = {for (final m in computeMilestones(progress)) m.id: m};
+
+    expect(byId['day30']!.estimatedDate, DateTime(2026, 2, 28));
+    expect(byId['day180']!.estimatedDate, DateTime(2026, 7, 31));
+  });
+
   test('the list is ordered by the date each milestone falls on', () {
     final now = DateTime(2026, 6, 27);
     final start = now.subtract(const Duration(days: 365));
