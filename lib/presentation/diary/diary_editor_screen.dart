@@ -14,6 +14,7 @@ import '../../services/pro_service.dart';
 import '../../services/rewarded_ad_service.dart';
 import '../pro/pro_sheet.dart';
 import '../shared/state/diary_controller.dart';
+import '../shared/widgets/app_date_picker.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import '../shared/widgets/postcard_dialog.dart';
 import 'diary_confirm.dart';
@@ -125,7 +126,7 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
 
   Future<void> _pickDate() async {
     final today = AppDateUtils.dateOnly(DateTime.now());
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _entry.date,
       firstDate: DateTime(2000),

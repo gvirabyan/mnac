@@ -10,6 +10,7 @@ import '../../domain/entities/milestone.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
+import '../shared/widgets/app_date_picker.dart';
 import '../shared/widgets/postcard_dialog.dart';
 
 /// Opens the editor for one of the active soldier's own achievements: a new
@@ -131,7 +132,7 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _clampToService(_date),
       firstDate: _first,

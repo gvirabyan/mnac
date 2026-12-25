@@ -10,6 +10,7 @@ import '../../core/utils/date_utils.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
+import '../shared/widgets/app_date_picker.dart';
 import '../shared/widgets/glass_card.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import '../shared/widgets/primary_button.dart';
@@ -83,7 +84,7 @@ class _SoldierFormScreenState extends ConsumerState<SoldierFormScreen> {
 
   Future<void> _pickStartDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _startDate.isAfter(now) ? now : _startDate,
       // The picker needs bounds; these are far enough not to limit anyone.
@@ -104,7 +105,7 @@ class _SoldierFormScreenState extends ConsumerState<SoldierFormScreen> {
     final initial = _endDate.isAfter(_startDate)
         ? _endDate
         : _startDate.add(const Duration(days: 1));
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: initial,
       firstDate: _startDate.add(const Duration(days: 1)),
