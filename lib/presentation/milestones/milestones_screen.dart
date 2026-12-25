@@ -8,11 +8,14 @@ import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/app_loading.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import 'custom_milestone_editor.dart';
+import 'milestone_celebration.dart';
 import 'milestones_controller.dart';
+import 'widgets/finale_milestone_card.dart';
 import 'widgets/milestone_card.dart';
 
 /// Milestones screen: the list of progress milestones with locked/unlocked
 /// styling, plus the user's own, which they add here and edit by tapping.
+/// The last, 100%, has a card of its own that opens the discharge-day card.
 /// Reachable from Home and Statistics.
 class MilestonesScreen extends ConsumerWidget {
   const MilestonesScreen({super.key});
@@ -47,6 +50,20 @@ class MilestonesScreen extends ConsumerWidget {
                   );
                 }
                 final milestone = milestones[index - 1];
+                // The last one gets its own card; once reached, it opens the
+                // discharge-day card it stands for.
+                if (milestone.isFinale) {
+                  return FinaleMilestoneCard(
+                    milestone: milestone,
+                    onTap: milestone.unlocked
+                        ? () => showMilestoneCelebration(
+                            context,
+                            milestone,
+                            alreadyReached: true,
+                          )
+                        : null,
+                  );
+                }
                 final custom = milestone.kind == MilestoneKind.custom
                     ? soldier?.customMilestones
                         .where((c) => c.milestoneId == milestone.id)

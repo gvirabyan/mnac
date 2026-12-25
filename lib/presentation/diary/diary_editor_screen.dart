@@ -15,6 +15,7 @@ import '../../services/rewarded_ad_service.dart';
 import '../pro/pro_sheet.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/widgets/gradient_scaffold.dart';
+import '../shared/widgets/postcard_dialog.dart';
 import 'diary_confirm.dart';
 import 'diary_photo_screen.dart';
 import 'diary_text.dart';
@@ -41,8 +42,9 @@ class DiaryEditorScreen extends ConsumerStatefulWidget {
 class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
     with WidgetsBindingObserver {
   late DiaryEntry _entry = widget.existing ?? _newEntry();
-  late final TextEditingController _text =
-      TextEditingController(text: _entry.text);
+  late final TextEditingController _text = TextEditingController(
+    text: _entry.text,
+  );
 
   /// Whether [_entry] has changes, other than its text, not saved yet.
   bool _changed = false;
@@ -142,7 +144,9 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
       }
       final picked = await _pickPhotos(_photoLimit - _entry.photos.length);
       if (picked.isEmpty) return;
-      final names = [for (final photo in picked) await repo.addPhoto(photo.path)];
+      final names = [
+        for (final photo in picked) await repo.addPhoto(photo.path),
+      ];
       if (!mounted) {
         // Left meanwhile: the entry is already saved without them.
         names.forEach(repo.deletePhoto);
@@ -190,28 +194,27 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
     }
     final choice = await showDialog<_MorePhotos>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppStrings.diaryMorePhotosTitle),
-        content: Text(
-          [
-            AppStrings.diaryMorePhotosBody(DiaryEntry.extraPhotos),
-            if (proAvailable)
-              AppStrings.diaryMorePhotosPro(DiaryEntry.proPhotos),
-          ].join('\n\n'),
-        ),
+      builder: (context) => PostcardDialog(
+        icon: Icons.add_photo_alternate_outlined,
+        title: AppStrings.diaryMorePhotosTitle,
+        body: [
+          AppStrings.diaryMorePhotosBody(DiaryEntry.extraPhotos),
+          if (proAvailable) AppStrings.diaryMorePhotosPro(DiaryEntry.proPhotos),
+        ].join('\n\n'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppStrings.cancel),
+          PostcardAction(
+            label: AppStrings.diaryWatchAd,
+            primary: true,
+            onPressed: () => Navigator.of(context).pop(_MorePhotos.ad),
           ),
           if (proAvailable)
-            TextButton(
+            PostcardAction(
+              label: AppStrings.proShort,
               onPressed: () => Navigator.of(context).pop(_MorePhotos.pro),
-              child: Text(AppStrings.proShort),
             ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(_MorePhotos.ad),
-            child: Text(AppStrings.diaryWatchAd),
+          PostcardAction(
+            label: AppStrings.cancel,
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),
@@ -221,7 +224,9 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
       return await showProSheet(context) && mounted;
     }
     // Someone who left while the ad was loading is not followed by it.
-    final result = await ref.read(rewardedAdServiceProvider).show(
+    final result = await ref
+        .read(rewardedAdServiceProvider)
+        .show(
           stillWanted: () =>
               mounted &&
               WidgetsBinding.instance.lifecycleState ==
@@ -233,8 +238,9 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
   }
 
   Future<void> _openPhoto(String name) async {
-    final delete = await Navigator.of(context)
-        .push(appPageRoute<bool>(DiaryPhotoScreen(name: name)));
+    final delete = await Navigator.of(
+      context,
+    ).push(appPageRoute<bool>(DiaryPhotoScreen(name: name)));
     if (delete != true || !mounted) return;
     _update(
       _entry.copyWith(photos: _entry.photos.where((p) => p != name).toList()),
@@ -243,8 +249,10 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
   }
 
   Future<void> _delete() async {
-    final confirmed =
-        await confirmDiaryDelete(context, AppStrings.diaryDeleteTitle);
+    final confirmed = await confirmDiaryDelete(
+      context,
+      AppStrings.diaryDeleteTitle,
+    );
     if (!confirmed || !mounted) return;
     _deleted = true;
     try {
@@ -321,8 +329,9 @@ class _DiaryEditorScreenState extends ConsumerState<DiaryEditorScreen>
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    contentPadding:
-                        const EdgeInsets.all(AppSizes.screenPadding),
+                    contentPadding: const EdgeInsets.all(
+                      AppSizes.screenPadding,
+                    ),
                   ),
                 ),
               ),

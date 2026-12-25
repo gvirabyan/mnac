@@ -5,6 +5,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/l10n/app_strings.dart';
 import '../shared/state/settings_controller.dart';
+import '../shared/widgets/postcard_dialog.dart';
 
 /// First-launch language picker: one row per language, each with its flag and
 /// named in itself, so anyone finds their own whatever the phone is set to.
@@ -16,10 +17,8 @@ Future<void> showLanguagePicker(BuildContext context) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(
-      canPop: false,
-      child: _LanguagePickerDialog(),
-    ),
+    builder: (_) =>
+        const PopScope(canPop: false, child: _LanguagePickerDialog()),
   );
 }
 
@@ -28,19 +27,13 @@ class _LanguagePickerDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final current =
-        ref.watch(settingsControllerProvider.select((s) => s.language));
+    final current = ref.watch(
+      settingsControllerProvider.select((s) => s.language),
+    );
 
-    return AlertDialog(
-      icon: Icon(Icons.language_rounded, color: theme.colorScheme.primary),
-      title: Text(AppStrings.chooseLanguageTitle, textAlign: TextAlign.center),
-      contentPadding: const EdgeInsets.fromLTRB(
-        AppSizes.md,
-        AppSizes.md,
-        AppSizes.md,
-        AppSizes.lg,
-      ),
+    return PostcardDialog(
+      icon: Icons.language_rounded,
+      title: AppStrings.chooseLanguageTitle,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -110,8 +103,8 @@ class _LanguageTile extends StatelessWidget {
                 child: Text(
                   AppStrings.languageName(language),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: selected ? scheme.onPrimaryContainer : null,
-                      ),
+                    color: selected ? scheme.onPrimaryContainer : null,
+                  ),
                 ),
               ),
               if (selected)

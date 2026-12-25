@@ -306,9 +306,9 @@ class _ShareButtonState extends ConsumerState<_ShareButton> {
         ShareCardScreen(
           profile: soldier,
           progress: progress,
-          // The same text Home is showing right now; null while the
-          // quotes are still loading, and the card simply goes without.
-          quote: ref.read(quoteOfTheDayProvider),
+          // The card picks one of these at random; empty while they are
+          // still loading, and the card simply goes without.
+          quotes: ref.read(quotesProvider).value ?? const [],
         ),
       ),
     );

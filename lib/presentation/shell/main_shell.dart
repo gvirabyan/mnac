@@ -24,6 +24,7 @@ import '../shared/state/immersive_controller.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../statistics/statistics_screen.dart';
+import '../shared/widgets/postcard_dialog.dart';
 import 'glass_nav_bar.dart';
 import 'update_dialog.dart';
 
@@ -47,6 +48,11 @@ class _MainShellState extends ConsumerState<MainShell>
   /// Set once a milestone has been shown this launch, so the rating ask
   /// does not pile a second dialog onto it.
   bool _celebratedThisLaunch = false;
+
+  /// Whether the app has been in the background since it last came to the
+  /// front. A resume that follows only a system dialog or the pulled-down
+  /// notification shade is not a new visit.
+  bool _wentAway = false;
 
   /// How long the launch ad holds off after the day's milestone was shown,
   /// so the celebration is not chased straight off the screen by an ad.
@@ -137,13 +143,19 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _wentAway = true;
+    }
     // Re-syncing on resume cancels today's reminder once the user opens the app.
     if (state != AppLifecycleState.resumed) return;
+    final cameBack = _wentAway;
+    _wentAway = false;
     // Permission first: it decides whether the sync has anything to schedule.
     _reconcileNotificationPermission().then((_) => _syncBackground());
     // A milestone crossed while the app sat in the background belongs to the
     // day the user comes back, not to the next cold start.
-    _maybeShowTodaysMilestone();
+    _maybeShowTodaysMilestone(newVisit: cameBack);
   }
 
   /// Brings the app's notification setting back in line with what the OS
@@ -214,7 +226,11 @@ class _MainShellState extends ConsumerState<MainShell>
   /// crossed while the app was closed: the listener below only fires on a
   /// change, and a milestone reached overnight is already in place by the time
   /// anything starts listening.
-  Future<void> _maybeShowTodaysMilestone() async {
+  ///
+  /// The discharge day is the exception: its card opens on every visit that
+  /// day — each launch and each return from the background ([newVisit]) —
+  /// but never over another screen, such as the share card opened from it.
+  Future<void> _maybeShowTodaysMilestone({bool newVisit = true}) async {
     if (_celebrating || !mounted) return;
 
     final milestone = ref.read(todaysMilestoneProvider);
@@ -222,10 +238,15 @@ class _MainShellState extends ConsumerState<MainShell>
 
     final tag = _recapTag(milestone);
     if (tag == null) return;
-    final prefs = ref.read(sharedPreferencesProvider);
-    if ((prefs.getStringList(milestoneRecapShownKey) ?? const [])
-        .contains(tag)) {
-      return;
+    if (milestone.isFinale) {
+      if (!newVisit || ModalRoute.of(context)?.isCurrent == false) return;
+    } else {
+      final prefs = ref.read(sharedPreferencesProvider);
+      if ((prefs.getStringList(milestoneRecapShownKey) ?? const []).contains(
+        tag,
+      )) {
+        return;
+      }
     }
 
     // Anything not yet celebrated is news and gets the full treatment;
@@ -247,8 +268,9 @@ class _MainShellState extends ConsumerState<MainShell>
     final progress = ref.read(serviceProgressProvider);
     final soldier = ref.read(activeSoldierProvider);
     if (progress != null && soldier != null) {
-      final unlocked =
-          ref.read(computeMilestonesProvider).unlockedIds(progress);
+      final unlocked = ref
+          .read(computeMilestonesProvider)
+          .unlockedIds(progress);
       await ref
           .read(settingsControllerProvider.notifier)
           .markMilestonesUnlocked(soldier.id, unlocked);
@@ -295,20 +317,22 @@ class _MainShellState extends ConsumerState<MainShell>
       return;
     }
     if (!mounted) return;
-    final rate = await showDialog<bool>(
+    final rate =
+        await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            icon: const Icon(Icons.star_rounded),
-            title: Text(AppStrings.rateTitle),
-            content: Text(AppStrings.rateBody),
+          builder: (context) => PostcardDialog(
+            dove: true,
+            title: AppStrings.rateTitle,
+            body: AppStrings.rateBody,
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(AppStrings.rateLater),
-              ),
-              FilledButton(
+              PostcardAction(
+                label: AppStrings.rateNow,
+                primary: true,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(AppStrings.rateNow),
+              ),
+              PostcardAction(
+                label: AppStrings.rateLater,
+                onPressed: () => Navigator.of(context).pop(false),
               ),
             ],
           ),

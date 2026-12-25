@@ -12,6 +12,7 @@ import '../../services/image_storage_service.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import '../shared/widgets/primary_button.dart';
+import '../shared/widgets/postcard_dialog.dart';
 
 /// Turns a photo (the active soldier's by default) into a cartoon of the same
 /// shot, shows it next to the original and lets the user keep it as the
@@ -83,17 +84,19 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
     // The photo leaves the device here, so ask every time.
     final consent = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppStrings.cartoonTitle),
-        content: Text(AppStrings.cartoonConsentBody),
+      builder: (context) => PostcardDialog(
+        icon: Icons.face_retouching_natural_outlined,
+        title: AppStrings.cartoonTitle,
+        body: AppStrings.cartoonConsentBody,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppStrings.cancel),
-          ),
-          FilledButton(
+          PostcardAction(
+            label: AppStrings.cartoonContinue,
+            primary: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppStrings.cartoonContinue),
+          ),
+          PostcardAction(
+            label: AppStrings.cancel,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -102,8 +105,9 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
 
     setState(() => _busy = true);
     try {
-      final result =
-          await ref.read(cartoonAvatarServiceProvider).cartoonize(source);
+      final result = await ref
+          .read(cartoonAvatarServiceProvider)
+          .cartoonize(source);
       if (!mounted) {
         _discarded.add(result);
         return;
@@ -120,8 +124,9 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
         CartoonFailure.rejected => AppStrings.cartoonFailedRejected,
         CartoonFailure.other => AppStrings.cartoonFailedOther,
       };
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -135,9 +140,9 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
         .read(soldiersControllerProvider.notifier)
         .addOrUpdate(soldier.copyWith(photoPath: result));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppStrings.cartoonApplied)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(AppStrings.cartoonApplied)));
     Navigator.of(context).pop();
   }
 
@@ -170,8 +175,9 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
                           alignment: Alignment.center,
                           children: [
                             ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusLg),
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusLg,
+                              ),
                               child: Image.file(
                                 File(shown),
                                 key: ValueKey(shown),
@@ -212,8 +218,10 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _share,
-                        icon: const Icon(Icons.ios_share_rounded,
-                            size: AppSizes.iconSm),
+                        icon: const Icon(
+                          Icons.ios_share_rounded,
+                          size: AppSizes.iconSm,
+                        ),
                         label: Text(AppStrings.shareTitle),
                       ),
                     ),
@@ -221,8 +229,10 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _generate,
-                        icon: const Icon(Icons.refresh_rounded,
-                            size: AppSizes.iconSm),
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          size: AppSizes.iconSm,
+                        ),
                         label: Text(AppStrings.cartoonRetry),
                       ),
                     ),
@@ -245,8 +255,10 @@ class _CartoonScreenState extends ConsumerState<CartoonScreen> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: _pickPhoto,
-                    icon: const Icon(Icons.photo_library_outlined,
-                        size: AppSizes.iconSm),
+                    icon: const Icon(
+                      Icons.photo_library_outlined,
+                      size: AppSizes.iconSm,
+                    ),
                     label: Text(AppStrings.cartoonOtherPhoto),
                   ),
                 ),
@@ -303,9 +315,7 @@ class _GeneratingOverlay extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         child: const ColoredBox(
           color: Colors.black45,
-          child: Center(
-            child: CircularProgressIndicator(color: Colors.white),
-          ),
+          child: Center(child: CircularProgressIndicator(color: Colors.white)),
         ),
       ),
     );

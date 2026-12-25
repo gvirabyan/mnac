@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Մնաց — պատուհաններ. տարբերակներ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #1F1812; --deep: #110D09; --surface: #17120E; --card: #241C16;
+    --ink: #F4EADB; --muted: #B7A792; --line: #3A2F25; --gold: #F2A900;
+    --danger: #F0625A; --beige: #E0D3BE;
+    --serif: "Noto Serif Armenian", serif; --sans: "Noto Sans Armenian", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0806; color: var(--ink); font-family: var(--sans); padding: 40px 32px 80px; }
+  h1 { font-family: var(--serif); font-size: 30px; margin-bottom: 8px; }
+  .lead { color: var(--muted); max-width: 760px; line-height: 1.55; margin-bottom: 36px; }
+  section { margin-bottom: 56px; }
+  section h2 { font-family: var(--serif); font-size: 22px; margin-bottom: 6px; }
+  section h2 span { color: var(--gold); margin-right: 8px; }
+  section p.note { color: var(--muted); max-width: 760px; line-height: 1.5; margin-bottom: 20px; font-size: 15px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .cap { color: var(--muted); font-size: 13px; margin-top: 10px; text-align: center; }
+
+  /* Phone: the home screen dimmed behind the dialog. */
+  .phone {
+    width: 300px; height: 620px; border-radius: 34px; overflow: hidden; position: relative;
+    background: url(bg.jpg) center/cover; border: 6px solid #000; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    font-size: 14px;
+  }
+  .phone::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(23,18,14,.55), rgba(23,18,14,.75)); }
+  .home { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ring { width: 170px; height: 170px; border-radius: 50%; border: 7px solid rgba(242,169,0,.85); display: grid; place-items: center; font-family: var(--serif); font-size: 36px; font-weight: 700; }
+  .scrim { position: absolute; inset: 0; background: rgba(8,6,4,.62); }
+  .stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .stage.bottom { align-items: flex-end; padding: 0; }
+
+  .btn { display: block; width: 100%; border: 0; font: 600 15px var(--sans); border-radius: 999px; padding: 13px 16px; text-align: center; }
+  .btn.gold { background: var(--gold); color: var(--deep); }
+  .btn.red { background: var(--danger); color: #1a0806; }
+  .btn.ghost { background: transparent; color: var(--muted); font-weight: 500; }
+  .btn.line { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+  /* Now: stock Material 3 AlertDialog in the dark theme. */
+  .m3 { background: #2B231C; border-radius: 28px; padding: 24px; width: 100%; }
+  .m3 .ic { color: var(--gold); text-align: center; margin-bottom: 14px; }
+  .m3 h3 { font: 400 22px var(--sans); text-align: center; margin-bottom: 14px; }
+  .m3 .ic + h3 { }
+  .m3 p { color: var(--muted); line-height: 1.45; font-size: 14px; }
+  .m3 .acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 22px; align-items: center; }
+  .m3 .acts .t { color: var(--gold); font-weight: 500; padding: 10px 12px; }
+  .m3 .acts .f { background: var(--gold); color: var(--deep); padding: 10px 22px; border-radius: 999px; font-weight: 500; }
+  .m3 .acts .f.red { background: var(--danger); }
+
+  /* A: Quiet card. */
+  .qa { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px 14px; width: 100%; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .badge { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; }
+  .badge.dove { background: var(--beige); }
+  .badge.dove img { width: 54px; }
+  .badge.gold { background: rgba(242,169,0,.14); color: var(--gold); }
+  .badge.red { background: rgba(240,98,90,.14); color: var(--danger); }
+  .qa h3 { font: 700 20px/1.25 var(--serif); margin-bottom: 8px; }
+  .qa p { color: var(--muted); line-height: 1.5; font-size: 14px; margin-bottom: 20px; }
+  .qa .btn + .btn { margin-top: 4px; }
+
+  /* B: Bottom sheet. */
+  .sheet { background: var(--card); border-top: 1px solid var(--line); border-radius: 28px 28px 0 0; padding: 10px 22px 26px; width: 100%; }
+  .handle { width: 38px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 20px; }
+  .sheet .top { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .tile { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+  .tile.dove { background: var(--beige); } .tile.dove img { width: 48px; }
+  .tile.gold { background: rgba(242,169,0,.14); color: var(--gold); }
+  .tile.red { background: rgba(240,98,90,.14); color: var(--danger); }
+  .sheet h3 { font: 700 20px/1.25 var(--serif); }
+  .sheet p { color: var(--muted); line-height: 1.5; font-size: 14px; margin-bottom: 22px; }
+  .pair { display: flex; gap: 10px; }
+  .pair .btn { flex: 1; }
+
+  /* C: Postcard: an art band on top. */
+  .pc { background: var(--card); border: 1px solid var(--line); border-radius: 26px; width: 100%; overflow: hidden; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .art { height: 132px; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 50% 60%, rgba(242,169,0,.30), rgba(242,169,0,0) 62%), linear-gradient(var(--night), var(--deep)); }
+  .art.red { background: radial-gradient(circle at 50% 60%, rgba(240,98,90,.28), rgba(240,98,90,0) 62%), linear-gradient(#22140f, var(--deep)); }
+  .art img { width: 112px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+  .art svg { width: 54px; height: 54px; }
+  .stars { position: absolute; bottom: 12px; display: flex; gap: 4px; color: var(--gold); opacity: .9; }
+  .stars svg { width: 14px; height: 14px; }
+  .pc .body { padding: 18px 22px 14px; }
+  .pc h3 { font: 700 21px/1.25 var(--serif); margin-bottom: 8px; }
+  .pc p { color: var(--muted); line-height: 1.5; font-size: 14px; margin-bottom: 18px; }
+  .pc .btn + .btn { margin-top: 4px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<h1>Հավելվածի պատուհանները. տարբերակներ</h1>
+<p class="lead">Հիմա բոլոր պատուհանները Android-ի ստանդարտ երկխոսություններ են՝ առանց մեր ոճի։ Ներքևում երեք տարբերակ է, ամեն մեկը ցույց է տրված երեք պատուհանի վրա՝ «Գնահատում», «Թարմացում» և «Ջնջում»։ Ընտրված ոճը կկիրառվի բոլոր 10 պատուհանների վրա՝ գնահատում, թարմացում, զինվորի, օրագրի գրառման և սեփական նպատակի ջնջում, տվյալների զրոյացում, «ծանուցումներն անջատված են», «ավելի շատ լուսանկարներ», մուլտհերոսի դիմանկարի համաձայնություն և լեզվի ընտրություն։ Տեքստերը չեն փոխվում։</p>
+
+<!-- Icons, reused. -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></symbol>
+  <symbol id="upd" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-5 5m5-5l5 5M5 20h14"/></symbol>
+  <symbol id="del" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+
+<section>
+  <h2><span>0</span>Հիմա</h2>
+  <p class="note">Համեմատության համար՝ այսպես են պատուհաններն այսօր։</p>
+  <div class="row">
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="m3"><div class="ic"><svg width="24" height="24"><use href="#star"/></svg></div><h3>Գնահատե՞լ «Մնաց»-ը</h3><p>Ձեր գնահատականը կօգնի ուրիշներին գտնել հավելվածը, իսկ մեզ՝ դարձնել այն ավելի լավը։ Դա կխլի ընդամենը մի քանի վայրկյան։</p><div class="acts"><span class="t">Ոչ հիմա</span><span class="f">Գնահատել</span></div></div>
+    </div></div><div class="cap">Գնահատում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="m3"><div class="ic"><svg width="24" height="24"><use href="#upd"/></svg></div><h3>Հասանելի է նոր տարբերակ</h3><p>Թարմացրու հավելվածը՝ նոր հնարավորություններն ու ուղղումները ստանալու համար։</p><div class="acts"><span class="t">Ավելի ուշ</span><span class="f">Թարմացնել</span></div></div>
+    </div></div><div class="cap">Թարմացում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="m3" style="text-align:left"><h3 style="text-align:left">Ջնջե՞լ զինվորին</h3><p>Այս զինվորի տվյալներն ու օրագիրը կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։</p><div class="acts"><span class="t">Չեղարկել</span><span class="f red">Ջնջել</span></div></div>
+    </div></div><div class="cap">Ջնջում</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span>1</span>Հանգիստ քարտ</h2>
+  <p class="note">Քարտ հավելվածի գույներով, ամեն ինչ կենտրոնում։ Վերևում պատկերակ շրջանակի մեջ՝ գնահատման համար մեր աղավնին բեժ ֆոնի վրա, ինչպես պատկերակը, թարմացման համար՝ ոսկեգույն, ջնջման համար՝ կարմիր։ Վերնագիրը մեր տառատեսակով։ Կոճակները ամբողջ լայնությամբ, մեկը մյուսի տակ՝ գլխավորը վառ, երկրորդը՝ հանգիստ։ Հարմար է սեղմել բութ մատով։</p>
+  <div class="row">
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="qa"><div class="badge dove"><img src="dove.png" alt=""></div><h3>Գնահատե՞լ «Մնաց»-ը</h3><p>Ձեր գնահատականը կօգնի ուրիշներին գտնել հավելվածը, իսկ մեզ՝ դարձնել այն ավելի լավը։ Դա կխլի ընդամենը մի քանի վայրկյան։</p><span class="btn gold">Գնահատել</span><span class="btn ghost">Ոչ հիմա</span></div>
+    </div></div><div class="cap">Գնահատում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="qa"><div class="badge gold"><svg width="28" height="28"><use href="#upd"/></svg></div><h3>Հասանելի է նոր տարբերակ</h3><p>Թարմացրու հավելվածը՝ նոր հնարավորություններն ու ուղղումները ստանալու համար։</p><span class="btn gold">Թարմացնել</span><span class="btn ghost">Ավելի ուշ</span></div>
+    </div></div><div class="cap">Թարմացում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="qa"><div class="badge red"><svg width="28" height="28"><use href="#del"/></svg></div><h3>Ջնջե՞լ զինվորին</h3><p>Այս զինվորի տվյալներն ու օրագիրը կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։</p><span class="btn red">Ջնջել</span><span class="btn ghost">Չեղարկել</span></div>
+    </div></div><div class="cap">Ջնջում</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span>2</span>Ներքևի վահանակ</h2>
+  <p class="note">Պատուհանը դուրս է գալիս ներքևից, ինչպես զինվորի ընտրության վահանակը։ Պատկերակը վերնագրից ձախ է, տեքստը՝ ձախ եզրով, երկու կոճակ կողք կողքի։ Ամեն ինչ բութ մատի տակ է, իսկ վերևում գլխավոր էկրանը երևում է։</p>
+  <div class="row">
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage bottom">
+      <div class="sheet"><div class="handle"></div><div class="top"><div class="tile dove"><img src="dove.png" alt=""></div><h3>Գնահատե՞լ «Մնաց»-ը</h3></div><p>Ձեր գնահատականը կօգնի ուրիշներին գտնել հավելվածը, իսկ մեզ՝ դարձնել այն ավելի լավը։ Դա կխլի ընդամենը մի քանի վայրկյան։</p><div class="pair"><span class="btn line">Ոչ հիմա</span><span class="btn gold">Գնահատել</span></div></div>
+    </div></div><div class="cap">Գնահատում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage bottom">
+      <div class="sheet"><div class="handle"></div><div class="top"><div class="tile gold"><svg width="26" height="26"><use href="#upd"/></svg></div><h3>Հասանելի է նոր տարբերակ</h3></div><p>Թարմացրու հավելվածը՝ նոր հնարավորություններն ու ուղղումները ստանալու համար։</p><div class="pair"><span class="btn line">Ավելի ուշ</span><span class="btn gold">Թարմացնել</span></div></div>
+    </div></div><div class="cap">Թարմացում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage bottom">
+      <div class="sheet"><div class="handle"></div><div class="top"><div class="tile red"><svg width="26" height="26"><use href="#del"/></svg></div><h3>Ջնջե՞լ զինվորին</h3></div><p>Այս զինվորի տվյալներն ու օրագիրը կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։</p><div class="pair"><span class="btn line">Չեղարկել</span><span class="btn red">Ջնջել</span></div></div>
+    </div></div><div class="cap">Ջնջում</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span>3</span>Բացիկ</h2>
+  <p class="note">Վերևում մուգ շերտ՝ տաք լույսով, ինչպես մեկնարկային էկրանին, և մեծ պատկեր՝ գնահատման մոտ աղավնին (տակը հինգ աստղիկ՝ միայն զարդ, ոչ կոճակներ), մյուսների մոտ՝ պատկերակ։ Ներքևում տեքստն ու կոճակները, ինչպես 1-ին տարբերակում։ Ամենատոնականը․ ջնջման համար շերտը կարմրավուն է։</p>
+  <div class="row">
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="pc"><div class="art"><img src="dove.png" alt=""><div class="stars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div></div><div class="body"><h3>Գնահատե՞լ «Մնաց»-ը</h3><p>Ձեր գնահատականը կօգնի ուրիշներին գտնել հավելվածը, իսկ մեզ՝ դարձնել այն ավելի լավը։ Դա կխլի ընդամենը մի քանի վայրկյան։</p><span class="btn gold">Գնահատել</span><span class="btn ghost">Ոչ հիմա</span></div></div>
+    </div></div><div class="cap">Գնահատում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="pc"><div class="art" style="color:var(--gold)"><svg><use href="#upd"/></svg></div><div class="body"><h3>Հասանելի է նոր տարբերակ</h3><p>Թարմացրու հավելվածը՝ նոր հնարավորություններն ու ուղղումները ստանալու համար։</p><span class="btn gold">Թարմացնել</span><span class="btn ghost">Ավելի ուշ</span></div></div>
+    </div></div><div class="cap">Թարմացում</div></div>
+    <div><div class="phone"><div class="home"><div class="ring">127</div></div><div class="scrim"></div><div class="stage">
+      <div class="pc"><div class="art red" style="color:var(--danger)"><svg><use href="#del"/></svg></div><div class="body"><h3>Ջնջե՞լ զինվորին</h3><p>Այս զինվորի տվյալներն ու օրագիրը կջնջվեն այս սարքից։ Գործողությունն անշրջելի է։</p><span class="btn red">Ջնջել</span><span class="btn ghost">Չեղարկել</span></div></div>
+    </div></div><div class="cap">Ջնջում</div></div>
+  </div>
+</section>
+</body>
+</html>

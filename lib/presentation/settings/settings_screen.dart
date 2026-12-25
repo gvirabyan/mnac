@@ -22,6 +22,7 @@ import '../shared/state/theme_providers.dart' show kDarkOnly;
 import '../shared/widgets/glass_card.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import '../shared/widgets/instagram_glyph.dart';
+import '../shared/widgets/postcard_dialog.dart';
 import 'about_screen.dart';
 import 'widgets/option_segments.dart';
 import 'widgets/settings_tile.dart';
@@ -44,49 +45,43 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final result = await ref.read(backupDataProvider)();
     if (!context.mounted) return;
-    await result.fold(
-      (path) async {
-        _snack(context, AppStrings.backupDone);
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(path)], subject: AppStrings.appName),
-        );
-      },
-      (_) async => _snack(context, AppStrings.errorGeneric),
-    );
+    await result.fold((path) async {
+      _snack(context, AppStrings.backupDone);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(path)], subject: AppStrings.appName),
+      );
+    }, (_) async => _snack(context, AppStrings.errorGeneric));
   }
 
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final result = await ref.read(restoreDataProvider)();
     if (!context.mounted) return;
-    await result.fold(
-      (restored) async {
-        if (!restored) return; // no file picked
-        ref.read(diaryControllerProvider.notifier).reload();
-        await ref.read(soldiersControllerProvider.notifier).reload();
-        await ref.read(settingsControllerProvider.notifier).reload();
-        if (context.mounted) _snack(context, AppStrings.restoreDone);
-      },
-      (_) async => _snack(context, AppStrings.restoreFailed),
-    );
+    await result.fold((restored) async {
+      if (!restored) return; // no file picked
+      ref.read(diaryControllerProvider.notifier).reload();
+      await ref.read(soldiersControllerProvider.notifier).reload();
+      await ref.read(settingsControllerProvider.notifier).reload();
+      if (context.mounted) _snack(context, AppStrings.restoreDone);
+    }, (_) async => _snack(context, AppStrings.restoreFailed));
   }
 
   Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppStrings.resetConfirmTitle),
-        content: Text(AppStrings.resetConfirmBody),
+      builder: (context) => PostcardDialog(
+        icon: Icons.delete_outline_rounded,
+        tone: PostcardTone.danger,
+        title: AppStrings.resetConfirmTitle,
+        body: AppStrings.resetConfirmBody,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppStrings.cancel),
-          ),
-          FilledButton(
+          PostcardAction(
+            label: AppStrings.delete,
+            primary: true,
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(AppStrings.delete),
+          ),
+          PostcardAction(
+            label: AppStrings.cancel,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -101,7 +96,8 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _feedback() async {
     final uri = Uri(
       scheme: 'mailto',
-      query: 'subject=${Uri.encodeComponent('${AppStrings.appName} — ${AppStrings.settingsFeedback}')}',
+      query:
+          'subject=${Uri.encodeComponent('${AppStrings.appName} — ${AppStrings.settingsFeedback}')}',
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
@@ -140,50 +136,54 @@ class SettingsScreen extends ConsumerWidget {
           ],
           const _NotificationsGroup(),
           const SizedBox(height: AppSizes.lg),
-          _Group(children: [
-            SettingsTile(
-              icon: Icons.backup_outlined,
-              title: AppStrings.settingsBackup,
-              onTap: () => _backup(context, ref),
-            ),
-            const _Divider(),
-            SettingsTile(
-              icon: Icons.restore_outlined,
-              title: AppStrings.settingsRestore,
-              onTap: () => _restore(context, ref),
-            ),
-            const _Divider(),
-            SettingsTile(
-              icon: Icons.delete_forever_outlined,
-              title: AppStrings.settingsReset,
-              destructive: true,
-              onTap: () => _confirmReset(context, ref),
-            ),
-          ]),
-          const SizedBox(height: AppSizes.lg),
-          _Group(children: [
-            SettingsTile(
-              icon: Icons.info_outline_rounded,
-              title: AppStrings.settingsAbout,
-              onTap: () => _push(context, const AboutScreen()),
-              trailing: const _Chevron(),
-            ),
-            const _Divider(),
-            SettingsTile(
-              icon: Icons.mail_outline_rounded,
-              title: AppStrings.settingsFeedback,
-              onTap: _feedback,
-            ),
-            if (AppStrings.instagramUrl case final url?) ...[
+          _Group(
+            children: [
+              SettingsTile(
+                icon: Icons.backup_outlined,
+                title: AppStrings.settingsBackup,
+                onTap: () => _backup(context, ref),
+              ),
               const _Divider(),
               SettingsTile(
-                // In Instagram's own colours, not the theme's.
-                leading: (_, size) => InstagramGlyph(size: size),
-                title: AppStrings.settingsInstagram,
-                onTap: () => _openInstagram(url),
+                icon: Icons.restore_outlined,
+                title: AppStrings.settingsRestore,
+                onTap: () => _restore(context, ref),
+              ),
+              const _Divider(),
+              SettingsTile(
+                icon: Icons.delete_forever_outlined,
+                title: AppStrings.settingsReset,
+                destructive: true,
+                onTap: () => _confirmReset(context, ref),
               ),
             ],
-          ]),
+          ),
+          const SizedBox(height: AppSizes.lg),
+          _Group(
+            children: [
+              SettingsTile(
+                icon: Icons.info_outline_rounded,
+                title: AppStrings.settingsAbout,
+                onTap: () => _push(context, const AboutScreen()),
+                trailing: const _Chevron(),
+              ),
+              const _Divider(),
+              SettingsTile(
+                icon: Icons.mail_outline_rounded,
+                title: AppStrings.settingsFeedback,
+                onTap: _feedback,
+              ),
+              if (AppStrings.instagramUrl case final url?) ...[
+                const _Divider(),
+                SettingsTile(
+                  // In Instagram's own colours, not the theme's.
+                  leading: (_, size) => InstagramGlyph(size: size),
+                  title: AppStrings.settingsInstagram,
+                  onTap: () => _openInstagram(url),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
@@ -197,14 +197,16 @@ class _ProGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = ref.watch(proProvider);
-    return _Group(children: [
-      SettingsTile(
-        icon: Icons.workspace_premium_outlined,
-        title: owned ? AppStrings.proOwned : AppStrings.proTitle,
-        onTap: owned ? null : () => showProSheet(context),
-        trailing: owned ? null : const _Chevron(),
-      ),
-    ]);
+    return _Group(
+      children: [
+        SettingsTile(
+          icon: Icons.workspace_premium_outlined,
+          title: owned ? AppStrings.proOwned : AppStrings.proTitle,
+          onTap: owned ? null : () => showProSheet(context),
+          trailing: owned ? null : const _Chevron(),
+        ),
+      ],
+    );
   }
 }
 
@@ -217,8 +219,9 @@ class _ThemeGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final mode =
-        ref.watch(settingsControllerProvider.select((s) => s.themeMode));
+    final mode = ref.watch(
+      settingsControllerProvider.select((s) => s.themeMode),
+    );
 
     return GlassCard(
       child: Column(
@@ -226,8 +229,11 @@ class _ThemeGroup extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.palette_outlined,
-                  color: theme.colorScheme.primary, size: AppSizes.iconMd),
+              Icon(
+                Icons.palette_outlined,
+                color: theme.colorScheme.primary,
+                size: AppSizes.iconMd,
+              ),
               const SizedBox(width: AppSizes.md),
               Text(AppStrings.persTheme, style: theme.textTheme.titleMedium),
             ],
@@ -235,8 +241,9 @@ class _ThemeGroup extends ConsumerWidget {
           const SizedBox(height: AppSizes.md),
           OptionSegments<AppThemeMode>(
             selected: mode,
-            onChanged:
-                ref.read(settingsControllerProvider.notifier).setThemeMode,
+            onChanged: ref
+                .read(settingsControllerProvider.notifier)
+                .setThemeMode,
             options: [
               SegmentOption(AppThemeMode.system, AppStrings.persThemeSystem),
               SegmentOption(AppThemeMode.light, AppStrings.persThemeLight),
@@ -257,8 +264,9 @@ class _LanguageGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final language =
-        ref.watch(settingsControllerProvider.select((s) => s.language));
+    final language = ref.watch(
+      settingsControllerProvider.select((s) => s.language),
+    );
 
     return GlassCard(
       child: Column(
@@ -266,18 +274,24 @@ class _LanguageGroup extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.translate_rounded,
-                  color: theme.colorScheme.primary, size: AppSizes.iconMd),
+              Icon(
+                Icons.translate_rounded,
+                color: theme.colorScheme.primary,
+                size: AppSizes.iconMd,
+              ),
               const SizedBox(width: AppSizes.md),
-              Text(AppStrings.settingsLanguage,
-                  style: theme.textTheme.titleMedium),
+              Text(
+                AppStrings.settingsLanguage,
+                style: theme.textTheme.titleMedium,
+              ),
             ],
           ),
           const SizedBox(height: AppSizes.md),
           OptionSegments<AppLanguage>(
             selected: language,
-            onChanged:
-                ref.read(settingsControllerProvider.notifier).setLanguage,
+            onChanged: ref
+                .read(settingsControllerProvider.notifier)
+                .setLanguage,
             options: [
               for (final l in AppLanguage.values)
                 SegmentOption(l, AppStrings.languageName(l)),
@@ -321,8 +335,10 @@ class _Chevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(Icons.chevron_right_rounded,
-        color: Theme.of(context).colorScheme.outline);
+    return Icon(
+      Icons.chevron_right_rounded,
+      color: Theme.of(context).colorScheme.outline,
+    );
   }
 }
 
@@ -386,19 +402,22 @@ class _NotificationsGroup extends ConsumerWidget {
   /// Explains that the OS is blocking notifications and offers to open its
   /// settings, the only place a refused permission can still be granted.
   Future<void> _offerSystemSettings(BuildContext context, WidgetRef ref) async {
-    final open = await showDialog<bool>(
+    final open =
+        await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(AppStrings.notifBlockedTitle),
-            content: Text(AppStrings.notifBlockedBody),
+          builder: (context) => PostcardDialog(
+            icon: Icons.notifications_off_outlined,
+            title: AppStrings.notifBlockedTitle,
+            body: AppStrings.notifBlockedBody,
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(AppStrings.cancel),
-              ),
-              FilledButton(
+              PostcardAction(
+                label: AppStrings.notifOpenSettings,
+                primary: true,
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(AppStrings.notifOpenSettings),
+              ),
+              PostcardAction(
+                label: AppStrings.cancel,
+                onPressed: () => Navigator.of(context).pop(false),
               ),
             ],
           ),
@@ -412,8 +431,9 @@ class _NotificationsGroup extends ConsumerWidget {
         .read(sharedPreferencesProvider)
         .setBool(notificationsPendingEnableKey, true);
 
-    final opened =
-        await ref.read(notificationServiceProvider).openSystemSettings();
+    final opened = await ref
+        .read(notificationServiceProvider)
+        .openSystemSettings();
     if (opened || !context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

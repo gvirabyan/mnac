@@ -139,4 +139,8 @@ class Milestone {
 
   /// True when this milestone has been reached but not yet celebrated.
   final bool justUnlocked;
+
+  /// The last one, 100%: discharge itself. Its day is treated apart — the
+  /// notification comes at midnight and the card opens on every visit.
+  bool get isFinale => kind == MilestoneKind.percent && value >= 100;
 }

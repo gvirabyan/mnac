@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../services/app_update_service.dart';
+import '../shared/widgets/postcard_dialog.dart';
 
 /// What the user did with the update dialog.
 enum UpdateChoice { update, later }
@@ -15,7 +16,8 @@ Future<UpdateChoice> showUpdateDialog(
   required AppUpdate update,
   required Future<void> Function() onUpdate,
 }) async {
-  final message = update.messages[AppStrings.language.id] ??
+  final message =
+      update.messages[AppStrings.language.id] ??
       (update.required ? AppStrings.updateRequiredBody : AppStrings.updateBody);
 
   final choice = await showDialog<UpdateChoice>(
@@ -23,26 +25,25 @@ Future<UpdateChoice> showUpdateDialog(
     barrierDismissible: !update.required,
     builder: (context) => PopScope(
       canPop: !update.required,
-      child: AlertDialog(
-        icon: const Icon(Icons.system_update_rounded),
-        title: Text(
-          update.required
-              ? AppStrings.updateRequiredTitle
-              : AppStrings.updateTitle,
-        ),
-        content: Text(message),
+      child: PostcardDialog(
+        icon: Icons.file_upload_outlined,
+        title: update.required
+            ? AppStrings.updateRequiredTitle
+            : AppStrings.updateTitle,
+        body: message,
         actions: [
-          if (!update.required)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(UpdateChoice.later),
-              child: Text(AppStrings.updateLater),
-            ),
-          FilledButton(
+          PostcardAction(
+            label: AppStrings.updateNow,
+            primary: true,
             onPressed: update.required
                 ? onUpdate
                 : () => Navigator.of(context).pop(UpdateChoice.update),
-            child: Text(AppStrings.updateNow),
           ),
+          if (!update.required)
+            PostcardAction(
+              label: AppStrings.updateLater,
+              onPressed: () => Navigator.of(context).pop(UpdateChoice.later),
+            ),
         ],
       ),
     ),

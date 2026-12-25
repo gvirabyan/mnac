@@ -10,6 +10,7 @@ import '../../domain/entities/milestone.dart';
 import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
+import '../shared/widgets/postcard_dialog.dart';
 
 /// Opens the editor for one of the active soldier's own achievements: a new
 /// one, or [existing] to change or delete it. Saves on its own.
@@ -59,8 +60,10 @@ Future<void> showCustomMilestoneEditor(
   // A date moved into the future must be able to open again when it comes
   // round; forgetting what is no longer reached does that, as the soldier
   // form does when the service dates change.
-  final progress =
-      ref.read(computeServiceProgressProvider)(updated, DateTime.now());
+  final progress = ref.read(computeServiceProgressProvider)(
+    updated,
+    DateTime.now(),
+  );
   await settings.forgetMilestonesNotReached(
     soldier.id,
     ref.read(computeMilestonesProvider).unlockedIds(progress),
@@ -87,8 +90,9 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
   static const _uuid = Uuid();
   static const _maxTitleLength = 40;
 
-  late final TextEditingController _title =
-      TextEditingController(text: widget.existing?.title ?? '');
+  late final TextEditingController _title = TextEditingController(
+    text: widget.existing?.title ?? '',
+  );
   late DateTime _date =
       widget.existing?.date ?? _clampToService(DateTime.now());
   String? _error;
@@ -152,19 +156,19 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
   Future<void> _delete() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppStrings.customMilestoneDeleteTitle),
+      builder: (context) => PostcardDialog(
+        icon: Icons.delete_outline_rounded,
+        tone: PostcardTone.danger,
+        title: AppStrings.customMilestoneDeleteTitle,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppStrings.cancel),
-          ),
-          FilledButton(
+          PostcardAction(
+            label: AppStrings.delete,
+            primary: true,
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(AppStrings.delete),
+          ),
+          PostcardAction(
+            label: AppStrings.cancel,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -196,9 +200,7 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
 
     return Padding(
       // Lifts the sheet above the keyboard.
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           AppSizes.screenPadding,
@@ -254,8 +256,9 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
                 hintText: AppStrings.customMilestoneNameHint,
                 errorText: _error,
                 filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest
-                    .withValues(alpha: 0.5),
+                fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 prefixIcon: const Icon(Icons.edit_outlined),
                 border: OutlineInputBorder(
                   borderRadius: fieldRadius,
@@ -288,8 +291,9 @@ class _CustomMilestoneSheetState extends State<_CustomMilestoneSheet> {
             ),
             const SizedBox(height: AppSizes.xs),
             Material(
-              color: theme.colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
               borderRadius: fieldRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(

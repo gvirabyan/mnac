@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/di/providers.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/utils/daily_quote.dart';
+import '../../core/utils/quote_bag.dart';
 import '../../domain/entities/service_progress.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
@@ -84,12 +85,29 @@ final epochDayProvider = StreamProvider.autoDispose<int>((ref) async* {
   }
 });
 
-/// The motivational quote for today: stable within a day, the next one at
-/// each midnight, in this install's own random order (see [DailyQuote]).
+/// The motivational quote Home shows: picked at random on the first launch
+/// of each day and kept until midnight. No quote comes back until every one
+/// has been shown (see [QuoteBag]). The pick is saved, so reopening the app
+/// the same day shows the same one.
 final quoteOfTheDayProvider = Provider.autoDispose<String?>((ref) {
   final quotes = ref.watch(quotesProvider).value;
   if (quotes == null || quotes.isEmpty) return null;
   final day = ref.watch(epochDayProvider).value ??
       DailyQuote.dayOrdinal(DateTime.now());
-  return DailyQuote.pick(quotes, day, ref.watch(quoteSeedProvider));
+  final n = quotes.length;
+
+  const dayKey = 'home_quote_day';
+  const indexKey = 'home_quote_index';
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final savedIndex = prefs.getInt(indexKey);
+  if (prefs.getInt(dayKey) == day && savedIndex != null) {
+    return quotes[savedIndex % n];
+  }
+
+  final i = QuoteBag(prefs, 'home_quote_shown')
+      .next(n, avoid: savedIndex == null ? null : savedIndex % n);
+  prefs
+    ..setInt(dayKey, day)
+    ..setInt(indexKey, i);
+  return quotes[i];
 });

@@ -9,17 +9,17 @@ abstract final class AppDateUtils {
 
   /// Month names (nominative) in the current language.
   static List<String> get monthNames => switch (AppStrings.language) {
-        AppLanguage.hy => _monthsHy,
-        AppLanguage.ru => _monthsRu,
-        AppLanguage.en => _monthsEn,
-      };
+    AppLanguage.hy => _monthsHy,
+    AppLanguage.ru => _monthsRu,
+    AppLanguage.en => _monthsEn,
+  };
 
   /// Short weekday names, Monday-first, in the current language.
   static List<String> get weekdayShort => switch (AppStrings.language) {
-        AppLanguage.hy => _weekdaysHy,
-        AppLanguage.ru => const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
-        AppLanguage.en => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      };
+    AppLanguage.hy => _weekdaysHy,
+    AppLanguage.ru => const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+    AppLanguage.en => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  };
 
   static const List<String> _monthsHy = [
     'Հունվար',
@@ -37,19 +37,49 @@ abstract final class AppDateUtils {
   ];
 
   static const List<String> _monthsRu = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+    'Январь',
+    'Февраль',
+    'Март',
+    'Апрель',
+    'Май',
+    'Июнь',
+    'Июль',
+    'Август',
+    'Сентябрь',
+    'Октябрь',
+    'Ноябрь',
+    'Декабрь',
   ];
 
   /// Russian months after a day number: "5 марта".
   static const List<String> _monthsRuGenitive = [
-    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
   ];
 
   static const List<String> _monthsEn = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   static const List<String> _weekdaysHy = [
@@ -84,13 +114,20 @@ abstract final class AppDateUtils {
     return '${d.day} $month ${d.year}';
   }
 
+  /// e.g. "5 Մարտ", "5 марта", "5 March": [formatLong] without the year.
+  static String formatDayMonth(DateTime d) {
+    final month = AppStrings.language == AppLanguage.ru
+        ? _monthsRuGenitive[d.month - 1]
+        : monthNames[d.month - 1];
+    return '${d.day} $month';
+  }
+
   /// e.g. "Մարտ 2026".
   static String formatMonthYear(DateTime d) =>
       '${monthNames[d.month - 1]} ${d.year}';
 
   /// e.g. "05.03.2026".
-  static String formatNumeric(DateTime d) =>
-      DateFormat('dd.MM.yyyy').format(d);
+  static String formatNumeric(DateTime d) => DateFormat('dd.MM.yyyy').format(d);
 
   /// e.g. "08:30".
   static String formatTime(DateTime d) => DateFormat('HH:mm').format(d);

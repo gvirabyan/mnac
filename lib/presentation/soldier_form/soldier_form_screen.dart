@@ -13,7 +13,6 @@ import '../shared/state/soldiers_controller.dart';
 import '../shared/widgets/glass_card.dart';
 import '../shared/widgets/gradient_scaffold.dart';
 import '../shared/widgets/primary_button.dart';
-import '../shared/widgets/section_header.dart';
 import 'widgets/photo_picker_tile.dart';
 
 /// A single-screen form to add a new soldier or edit the existing one.
@@ -102,8 +101,9 @@ class _SoldierFormScreenState extends ConsumerState<SoldierFormScreen> {
   }
 
   Future<void> _pickEndDate() async {
-    final initial =
-        _endDate.isAfter(_startDate) ? _endDate : _startDate.add(const Duration(days: 1));
+    final initial = _endDate.isAfter(_startDate)
+        ? _endDate
+        : _startDate.add(const Duration(days: 1));
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -116,15 +116,15 @@ class _SoldierFormScreenState extends ConsumerState<SoldierFormScreen> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.errNameRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.errNameRequired)));
       return;
     }
     if (!_endDate.isAfter(_startDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.errEndBeforeStart)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.errEndBeforeStart)));
       return;
     }
     // Calendar days, not elapsed ones: a start carrying a time of day (the
@@ -183,44 +183,75 @@ class _SoldierFormScreenState extends ConsumerState<SoldierFormScreen> {
           _isEdit ? AppStrings.settingsEditProfile : AppStrings.formAddTitle,
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.screenPadding,
-          AppSizes.md,
-          AppSizes.screenPadding,
-          AppSizes.xxl,
+      // One screen, no scrolling: the photo and name, the dates, and the
+      // save button held at the bottom (it rises above the keyboard).
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.screenPadding,
+            AppSizes.md,
+            AppSizes.screenPadding,
+            AppSizes.lg,
+          ),
+          child: Column(
+            children: [
+              // The photo and the name share one row: who this is, at a glance.
+              Row(
+                children: [
+                  PhotoPickerTile(
+                    photoPath: _photoPath,
+                    onChanged: (path) => setState(() => _photoPath = path),
+                  ),
+                  const SizedBox(width: AppSizes.md),
+                  Expanded(
+                    child: _NameField(
+                      controller: _nameController,
+                      onSubmitted: (_) => _save(),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.lg),
+              // Both dates in one card, each labelled in its own row.
+              GlassCard(
+                padding: EdgeInsets.zero,
+                radius: AppSizes.radiusMd,
+                child: Column(
+                  children: [
+                    _DateRow(
+                      label: AppStrings.formStartTitle,
+                      date: _startDate,
+                      onTap: _pickStartDate,
+                    ),
+                    Divider(
+                      height: 1,
+                      indent: AppSizes.md,
+                      endIndent: AppSizes.md,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.08),
+                    ),
+                    _DateRow(
+                      label: AppStrings.formEndTitle,
+                      date: _endDate,
+                      icon: Icons.flag_rounded,
+                      onTap: _pickEndDate,
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              PrimaryButton(label: AppStrings.save, onPressed: _save),
+            ],
+          ),
         ),
-        children: [
-          Center(
-            child: PhotoPickerTile(
-              photoPath: _photoPath,
-              onChanged: (path) => setState(() => _photoPath = path),
-            ),
-          ),
-          const SizedBox(height: AppSizes.xl),
-          SectionHeader(title: AppStrings.formNameTitle),
-          const SizedBox(height: AppSizes.md),
-          _NameField(controller: _nameController, onSubmitted: (_) => _save()),
-          const SizedBox(height: AppSizes.xl),
-          SectionHeader(title: AppStrings.formStartTitle),
-          const SizedBox(height: AppSizes.md),
-          _DateField(date: _startDate, onTap: _pickStartDate),
-          const SizedBox(height: AppSizes.xl),
-          SectionHeader(title: AppStrings.formEndTitle),
-          const SizedBox(height: AppSizes.md),
-          _DateField(
-            date: _endDate,
-            icon: Icons.flag_rounded,
-            onTap: _pickEndDate,
-          ),
-          const SizedBox(height: AppSizes.xxl),
-          PrimaryButton(label: AppStrings.save, onPressed: _save),
-        ],
       ),
     );
   }
 }
 
+/// The name, with its label over the field inside one compact glass card.
 class _NameField extends StatelessWidget {
   const _NameField({required this.controller, this.onSubmitted});
 
@@ -231,22 +262,31 @@ class _NameField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return GlassCard(
-      child: Row(
+      radius: AppSizes.radiusMd,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.md,
+        vertical: AppSizes.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.person_rounded, color: theme.colorScheme.primary),
-          const SizedBox(width: AppSizes.sm),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              onSubmitted: onSubmitted,
-              style: theme.textTheme.titleMedium,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: AppStrings.formNameHint,
-              ),
+          Text(
+            AppStrings.formNameTitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSizes.xxs),
+          TextField(
+            controller: controller,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            onSubmitted: onSubmitted,
+            style: theme.textTheme.titleMedium,
+            decoration: InputDecoration(
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: AppStrings.formNameHint,
             ),
           ),
         ],
@@ -255,13 +295,17 @@ class _NameField extends StatelessWidget {
   }
 }
 
-class _DateField extends StatelessWidget {
-  const _DateField({
+/// One date in the dates card: an icon, its label over the date, and a
+/// pencil; the whole row opens the date picker.
+class _DateRow extends StatelessWidget {
+  const _DateRow({
+    required this.label,
     required this.date,
     required this.onTap,
     this.icon = Icons.calendar_month_rounded,
   });
 
+  final String label;
   final DateTime date;
   final VoidCallback onTap;
   final IconData icon;
@@ -269,21 +313,45 @@ class _DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(width: AppSizes.sm),
-          Expanded(
-            child: Text(
-              AppDateUtils.formatLong(date),
-              style: theme.textTheme.titleMedium,
-            ),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.md,
+            vertical: AppSizes.sm,
           ),
-          Icon(Icons.edit_outlined,
-              size: AppSizes.iconSm, color: theme.colorScheme.outline),
-        ],
+          child: Row(
+            children: [
+              Icon(icon, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSizes.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      AppDateUtils.formatLong(date),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.edit_outlined,
+                size: AppSizes.iconSm,
+                color: theme.colorScheme.outline,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

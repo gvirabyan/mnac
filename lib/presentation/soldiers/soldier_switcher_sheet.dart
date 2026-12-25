@@ -11,6 +11,7 @@ import '../../domain/entities/soldier_profile.dart';
 import '../shared/state/diary_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 import '../soldier_form/soldier_form_screen.dart';
+import '../shared/widgets/postcard_dialog.dart';
 
 /// Opens the bottom sheet for switching between soldiers, editing, deleting,
 /// and adding a new one.
@@ -65,8 +66,9 @@ class _SoldierSwitcherSheet extends ConsumerWidget {
               child: FilledButton.icon(
                 onPressed: () {
                   Navigator.of(context).pop();
-                  Navigator.of(context)
-                      .push(appPageRoute(const SoldierFormScreen()));
+                  Navigator.of(
+                    context,
+                  ).push(appPageRoute(const SoldierFormScreen()));
                 },
                 icon: const Icon(Icons.person_add_alt_1_rounded),
                 label: Text(AppStrings.soldiersAdd),
@@ -88,20 +90,20 @@ class _SoldierRow extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppStrings.soldierDeleteTitle),
-        content: Text(AppStrings.soldierDeleteBody),
+      builder: (context) => PostcardDialog(
+        icon: Icons.delete_outline_rounded,
+        tone: PostcardTone.danger,
+        title: AppStrings.soldierDeleteTitle,
+        body: AppStrings.soldierDeleteBody,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppStrings.cancel),
-          ),
-          FilledButton(
+          PostcardAction(
+            label: AppStrings.delete,
+            primary: true,
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(AppStrings.delete),
+          ),
+          PostcardAction(
+            label: AppStrings.cancel,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -117,8 +119,10 @@ class _SoldierRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final hasPhoto =
         soldier.photoPath != null && File(soldier.photoPath!).existsSync();
-    final progress =
-        ref.read(computeServiceProgressProvider)(soldier, DateTime.now());
+    final progress = ref.read(computeServiceProgressProvider)(
+      soldier,
+      DateTime.now(),
+    );
 
     return Material(
       color: active
@@ -138,12 +142,15 @@ class _SoldierRow extends ConsumerWidget {
               CircleAvatar(
                 radius: 22,
                 backgroundColor: theme.colorScheme.surface,
-                backgroundImage:
-                    hasPhoto ? FileImage(File(soldier.photoPath!)) : null,
+                backgroundImage: hasPhoto
+                    ? FileImage(File(soldier.photoPath!))
+                    : null,
                 child: hasPhoto
                     ? null
-                    : Icon(Icons.person_rounded,
-                        color: theme.colorScheme.primary),
+                    : Icon(
+                        Icons.person_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
               ),
               const SizedBox(width: AppSizes.md),
               Expanded(
@@ -168,15 +175,17 @@ class _SoldierRow extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () {
                   Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    appPageRoute(SoldierFormScreen(existing: soldier)),
-                  );
+                  Navigator.of(
+                    context,
+                  ).push(appPageRoute(SoldierFormScreen(existing: soldier)));
                 },
               ),
               IconButton(
                 tooltip: AppStrings.delete,
-                icon: Icon(Icons.delete_outline,
-                    color: theme.colorScheme.error),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: theme.colorScheme.error,
+                ),
                 onPressed: () => _confirmDelete(context, ref),
               ),
             ],

@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/di/providers.dart';
 import '../../presentation/language/language_picker_dialog.dart';
 import '../../presentation/shell/main_shell.dart';
-import '../../presentation/splash/splash_screen.dart';
 import '../startup_sequence.dart';
 
-/// App entry point. Plays the animated splash first, then crossfades into
-/// the main shell; adding a soldier happens from the home screen's empty
-/// state (no separate onboarding flow).
+/// App entry point: the main shell. Adding a soldier happens from the home
+/// screen's empty state (no separate onboarding flow).
 ///
-/// The splash finishing is also what releases the startup consent prompts:
-/// raised any earlier they would cover the splash. See [runStartupSequence].
-/// On a fresh install the language picker comes first, so those prompts and
-/// the ad SDK (which depends on the language) follow the user's choice.
+/// The animated splash has already played by the time this is built: it
+/// runs from main.dart while the app is prepared. Coming up is therefore
+/// what releases the startup consent prompts, which raised any earlier would
+/// cover the splash. See [runStartupSequence]. On a fresh install the
+/// language picker comes first, so those prompts and the ad SDK (which
+/// depends on the language) follow the user's choice.
 class RootGate extends ConsumerStatefulWidget {
   const RootGate({super.key});
 
@@ -23,10 +23,15 @@ class RootGate extends ConsumerStatefulWidget {
 }
 
 class _RootGateState extends ConsumerState<RootGate> {
-  bool _showSplash = true;
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame, so the picker has a Navigator to open on.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterSplash());
+  }
 
-  Future<void> _onSplashFinished() async {
-    setState(() => _showSplash = false);
+  Future<void> _afterSplash() async {
+    if (!mounted) return;
     if (ref.read(languageChoicePendingProvider)) {
       await showLanguagePicker(context);
       if (!mounted) return;
@@ -37,17 +42,7 @@ class _RootGateState extends ConsumerState<RootGate> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 400),
-      child: _showSplash
-          ? SplashScreen(
-              key: const ValueKey('splash'),
-              onFinished: _onSplashFinished,
-            )
-          : const MainShell(key: ValueKey('main')),
-    );
-  }
+  Widget build(BuildContext context) => const MainShell();
 }
 
 /// Shared-axis style fade+slide route used for pushed screens.

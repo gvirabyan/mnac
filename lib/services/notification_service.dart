@@ -209,7 +209,7 @@ class NotificationService {
       );
       if (progress.isComplete) continue;
 
-      // The same quote Home shows on that day.
+      // This install's quote for that day, in its own shuffled order.
       final quote = DailyQuote.pick(
             quotes,
             DailyQuote.dayOrdinal(day),
@@ -240,7 +240,11 @@ class NotificationService {
     for (final m in milestones) {
       if (m.unlocked || idx >= _milestoneWindow) continue;
       final d = m.estimatedDate;
-      final when = tz.TZDateTime(tz.local, d.year, d.month, d.day, 12, 0);
+      // Discharge is announced the moment its day begins; everything else
+      // at noon.
+      final when = m.isFinale
+          ? tz.TZDateTime(tz.local, d.year, d.month, d.day)
+          : tz.TZDateTime(tz.local, d.year, d.month, d.day, 12, 0);
       if (!when.isAfter(now)) continue;
 
       await _plugin.zonedSchedule(

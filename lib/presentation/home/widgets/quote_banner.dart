@@ -8,9 +8,8 @@ import 'glow_pulse.dart';
 
 /// Shows the motivational Armenian "quote of the day".
 ///
-/// The quote is chosen deterministically from the calendar day, so it stays the
-/// same all day and gently fades to the next one at midnight (see
-/// [quoteOfTheDayProvider]).
+/// The quote is picked at random once a day, stays the same all day and
+/// gently fades to the next one at midnight (see [quoteOfTheDayProvider]).
 class QuoteBanner extends ConsumerWidget {
   const QuoteBanner({super.key, this.animate = true});
 

@@ -261,7 +261,7 @@ class ShareCard extends StatelessWidget {
 }
 
 /// The day's text, set off by an apricot rule like a pull quote. The longest
-/// in the bundle runs about 80 characters, three lines here; the cap is only
+/// in the bundle runs about 90 characters, three lines here; the cap is only
 /// a guard against a future longer one pushing the footer off the canvas.
 class _Quote extends StatelessWidget {
   const _Quote({required this.text});

@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/constants/app_durations.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../domain/entities/song.dart';
 import '../../shared/state/settings_controller.dart';
 import '../../shared/widgets/marquee_text.dart';
+import '../../milestones/milestone_celebration.dart';
 import '../../song/song_of_the_day_controller.dart';
 import '../../song/song_of_the_day_screen.dart';
 import '../../song/song_player_controller.dart';
@@ -27,23 +29,78 @@ import '../../song/widgets/song_play_button.dart';
 /// Armenian only: in Russian and English there is no bar, the song is not
 /// even fetched, and a preview playing when the language changes stops.
 ///
+/// Once a day the preview starts by itself on the first launch, as if the
+/// play button had been tapped; every other launch that day, it waits for
+/// a tap as before.
+///
 /// In the debug build (the owner's) the bar always shows and a tap opens
 /// [SongOfTheDayScreen] to set the song for everyone; `kDebugMode` is a
 /// constant, so release builds leave the picker out entirely.
-class SongOfTheDayStrip extends ConsumerWidget {
+class SongOfTheDayStrip extends ConsumerStatefulWidget {
   const SongOfTheDayStrip({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SongOfTheDayStrip> createState() => _SongOfTheDayStripState();
+}
+
+class _SongOfTheDayStripState extends ConsumerState<SongOfTheDayStrip> {
+  /// The local day the preview last started by itself, as yyyy-mm-dd.
+  static const _autoplayDayKey = 'song_autoplay_day';
+
+  /// Checked once per launch, however often the strip rebuilds or remounts.
+  static bool _autoplayHandled = false;
+
+  static String _today() {
+    final d = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  /// Presses play on the strip's song on the first launch of the day; once a
+  /// day, no more. When it cannot play (no internet, say), it is skipped
+  /// quietly: the button goes back to plain play, with no error sign.
+  Future<void> _maybeAutoplay(Song song) async {
+    if (_autoplayHandled) return;
+    _autoplayHandled = true;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final today = _today();
+    if (prefs.getString(_autoplayDayKey) == today) return;
+    await prefs.setString(_autoplayDayKey, today);
+    // The 100% card plays its own song.
+    if (!song.canPreview || finaleSongOpen) return;
+    final player = ref.read(songPlayerProvider.notifier);
+    await player.toggle(song);
+    if (!mounted) return;
+    final playback = ref.read(songPlayerProvider);
+    if (playback.songId == song.id && playback.failed) await player.stop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final armenian =
         ref.watch(settingsControllerProvider.select((s) => s.language)) ==
-            AppLanguage.hy;
+        AppLanguage.hy;
     ref.listen(settingsControllerProvider.select((s) => s.language), (_, l) {
       if (l != AppLanguage.hy && ref.read(songPlayerProvider).songId != null) {
         ref.read(songPlayerProvider.notifier).stop();
       }
     });
+    // The first answer can be the copy kept on the phone, an older song; the
+    // server's follows a moment later. Started in between, the old one would
+    // play on under the new title, so whatever plays moves to the song shown.
+    ref.listen(songOfTheDayProvider.select((s) => s.value), (old, next) {
+      if (old == null || next == null || old.id == next.id) return;
+      final playback = ref.read(songPlayerProvider);
+      if (playback.songId == old.id && (playback.playing || playback.loading)) {
+        ref.read(songPlayerProvider.notifier).toggle(next);
+      }
+    });
     final song = armenian ? ref.watch(songOfTheDayProvider).value : null;
+    if (song != null && !_autoplayHandled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeAutoplay(song);
+      });
+    }
     return AnimatedSize(
       duration: AppDurations.medium,
       curve: Curves.easeOutCubic,
@@ -73,15 +130,14 @@ class _Bar extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final song = this.song;
-    final progress = ref.watch(songPlayerProvider.select(
-      (p) => p.songId == song?.id ? p.progress : 0.0,
-    ));
+    final progress = ref.watch(
+      songPlayerProvider.select((p) => p.songId == song?.id ? p.progress : 0.0),
+    );
 
     final VoidCallback? onTap;
     if (kDebugMode) {
-      onTap = () => Navigator.of(context).push(
-            appPageRoute(const SongOfTheDayScreen()),
-          );
+      onTap = () =>
+          Navigator.of(context).push(appPageRoute(const SongOfTheDayScreen()));
     } else if (song != null && song.canPreview) {
       onTap = () => ref.read(songPlayerProvider.notifier).toggle(song);
     } else {
@@ -143,18 +199,20 @@ class _Bar extends ConsumerWidget {
                     ),
                     Expanded(
                       child: MarqueeText(
-                        TextSpan(children: [
-                          TextSpan(
-                            text: song.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w500,
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: song.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                            text: '  ·  ${song.artist}',
-                            style: TextStyle(color: scheme.onSurfaceVariant),
-                          ),
-                        ]),
+                            TextSpan(
+                              text: '  ·  ${song.artist}',
+                              style: TextStyle(color: scheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),

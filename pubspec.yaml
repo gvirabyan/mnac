@@ -177,6 +177,9 @@ flutter:
     # Bundled so the splash can draw the very same file the launcher icon is
     # generated from — replace the logo once and both follow.
     - assets/icon/
+    # Plays on the discharge day, with the 100% card; bundled so it plays
+    # offline too.
+    - assets/audio/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

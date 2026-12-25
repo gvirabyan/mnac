@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_sizes.dart';
+import '../../core/di/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_gradients.dart';
+import '../../core/utils/quote_bag.dart';
 import '../../domain/entities/milestone.dart';
 import '../milestones/milestone_text.dart';
 import '../../domain/entities/service_progress.dart';
@@ -23,29 +26,51 @@ import 'share_card.dart';
 /// Takes a [ServiceProgress] snapshot captured at open time so the preview does
 /// not tick (and stays stable while being captured). Pass a [milestone] to
 /// preview and share the achievement card instead of the plain countdown,
-/// and a [quote] to put the day's text on the card.
-class ShareCardScreen extends StatefulWidget {
+/// and [quotes] to put one of them on the card: picked at random each time
+/// the screen opens, so cards shared on the same day don't all carry the
+/// same line, and changed with the shuffle button. No quote comes back until
+/// every one has been on the card (see [QuoteBag]).
+class ShareCardScreen extends ConsumerStatefulWidget {
   const ShareCardScreen({
     super.key,
     required this.profile,
     required this.progress,
     this.milestone,
-    this.quote,
+    this.quotes = const [],
   });
 
   final SoldierProfile profile;
   final ServiceProgress progress;
   final Milestone? milestone;
-  final String? quote;
+
+  /// The quotes to pick the card's line from; empty for no line.
+  final List<String> quotes;
 
   @override
-  State<ShareCardScreen> createState() => _ShareCardScreenState();
+  ConsumerState<ShareCardScreen> createState() => _ShareCardScreenState();
 }
 
-class _ShareCardScreenState extends State<ShareCardScreen> {
+class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
   final GlobalKey _boundaryKey = GlobalKey();
   static const _storyShare = StoryShareService();
   bool _busy = false;
+
+  late final _bag =
+      QuoteBag(ref.read(sharedPreferencesProvider), 'share_quote_shown');
+
+  /// Index into [ShareCardScreen.quotes] of the line on the card.
+  late int _quoteIndex =
+      widget.quotes.isEmpty ? 0 : _bag.next(widget.quotes.length);
+
+  String? get _quote =>
+      widget.quotes.isEmpty ? null : widget.quotes[_quoteIndex];
+
+  /// Moves to another quote at random, never the one already shown.
+  void _shuffleQuote() {
+    final n = widget.quotes.length;
+    if (n < 2) return;
+    setState(() => _quoteIndex = _bag.next(n, avoid: _quoteIndex));
+  }
 
   /// The caption that goes out with the image, naming the milestone when the
   /// card is about one.
@@ -110,7 +135,17 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
   @override
   Widget build(BuildContext context) {
     return GradientScaffold(
-      appBar: AppBar(title: Text(AppStrings.shareTitle)),
+      appBar: AppBar(
+        title: Text(AppStrings.shareTitle),
+        actions: [
+          if (widget.quotes.length > 1)
+            IconButton(
+              tooltip: AppStrings.shareShuffleQuote,
+              icon: const Icon(Icons.shuffle_rounded),
+              onPressed: _busy ? null : _shuffleQuote,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.screenPadding),
@@ -133,7 +168,7 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                           profile: widget.profile,
                           progress: widget.progress,
                           milestone: widget.milestone,
-                          quote: widget.quote,
+                          quote: _quote,
                         ),
                       ),
                     ),

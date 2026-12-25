@@ -17,6 +17,7 @@ import 'domain/entities/app_settings.dart';
 import 'firebase_options.dart';
 import 'presentation/home/home_controller.dart';
 import 'presentation/shared/state/announcements_provider.dart';
+import 'presentation/splash/splash_screen.dart';
 import 'services/interstitial_ad_service.dart';
 import 'services/notification_service.dart';
 import 'services/push_service.dart';
@@ -24,9 +25,62 @@ import 'services/push_service.dart';
 /// Set once everyone already on the app has been moved onto the dark theme.
 const String _darkThemeAppliedKey = 'dark_theme_default_applied';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // The splash goes up on the very first frame, before anything is loaded,
+  // so the OS launch screen only lasts as long as Flutter itself takes to
+  // start; everything below is prepared while the dove flies.
+  runApp(const _Boot());
+}
 
+/// Shows the splash at once and, meanwhile, prepares the app ([_prepare]).
+/// The app takes over, crossfading in as the splash used to hand over to
+/// the home screen, once both the splash has played out and the app is
+/// ready; if preparing takes longer than the splash, its last frame waits.
+class _Boot extends StatefulWidget {
+  const _Boot();
+
+  @override
+  State<_Boot> createState() => _BootState();
+}
+
+class _BootState extends State<_Boot> {
+  Widget? _app;
+  bool _splashDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A failure here is reported like any uncaught error; the splash then
+    // stays on its last frame, as the app could not start without this.
+    _prepare().then((app) {
+      if (mounted) setState(() => _app = app);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _app != null && _splashDone;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      child: ready
+          ? KeyedSubtree(key: const ValueKey('app'), child: _app!)
+          : MaterialApp(
+              key: const ValueKey('splash'),
+              debugShowCheckedModeBanner: false,
+              theme: ThemeData(brightness: Brightness.dark),
+              home: SplashScreen(
+                onFinished: () => setState(() => _splashDone = true),
+              ),
+            ),
+    );
+  }
+}
+
+/// Everything the app needs before its first real frame: Firebase, local
+/// storage, settings, soldiers, notifications and the day's quotes. Returns
+/// the app, wired up with all of it.
+Future<Widget> _prepare() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -74,7 +128,7 @@ Future<void> main() async {
   push.init();
 
   // Neither the consent prompts nor the ad SDK they gate are touched here:
-  // anything shown before `runApp` lands on top of the splash screen. They
+  // anything shown while this runs would land on top of the splash. They
   // run from RootGate once the splash is done.
   final interstitialAds =
       InterstitialAdService(prefs, isFreshInstall: isFreshInstall);
@@ -90,24 +144,22 @@ Future<void> main() async {
     quotes = null;
   }
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        initialSettingsProvider.overrideWithValue(settings),
-        languageChoicePendingProvider.overrideWithValue(isFreshInstall),
-        initialSoldiersProvider.overrideWithValue(soldiers),
-        initialActiveIdProvider.overrideWithValue(activeId),
-        notificationServiceProvider.overrideWithValue(notifications),
-        pushServiceProvider.overrideWithValue(push),
-        pushArrivalsProvider.overrideWithValue(push),
-        interstitialAdServiceProvider.overrideWithValue(interstitialAds),
-        if (quotes != null)
-          preloadedQuotesProvider.overrideWithValue(
-            (language: settings.language, quotes: quotes),
-          ),
-      ],
-      child: const DepiTunApp(),
-    ),
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      initialSettingsProvider.overrideWithValue(settings),
+      languageChoicePendingProvider.overrideWithValue(isFreshInstall),
+      initialSoldiersProvider.overrideWithValue(soldiers),
+      initialActiveIdProvider.overrideWithValue(activeId),
+      notificationServiceProvider.overrideWithValue(notifications),
+      pushServiceProvider.overrideWithValue(push),
+      pushArrivalsProvider.overrideWithValue(push),
+      interstitialAdServiceProvider.overrideWithValue(interstitialAds),
+      if (quotes != null)
+        preloadedQuotesProvider.overrideWithValue(
+          (language: settings.language, quotes: quotes),
+        ),
+    ],
+    child: const DepiTunApp(),
   );
 }
