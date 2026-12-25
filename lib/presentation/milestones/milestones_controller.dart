@@ -6,9 +6,29 @@ import '../home/home_controller.dart';
 import '../shared/state/settings_controller.dart';
 import '../shared/state/soldiers_controller.dart';
 
-/// The full milestone list for the milestones screen (recomputed each tick).
+/// The full milestone list for the milestones screen.
+///
+/// The service progress ticks every second, but nothing on this screen
+/// does: it lists dates, and a milestone only moves from locked to reached.
+/// So the list is rebuilt once a minute (and whenever the soldier's dates
+/// or own achievements change), not every second — each rebuild repaints
+/// some thirty frosted cards. A milestone reached mid-minute shows as
+/// reached at the next minute.
 final milestonesProvider = Provider.autoDispose<List<Milestone>>((ref) {
-  final progress = ref.watch(serviceProgressProvider);
+  final key = ref.watch(
+    serviceProgressProvider.select(
+      (p) => p == null
+          ? null
+          : (
+              p.start,
+              p.end,
+              p.customMilestones,
+              p.now.millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute,
+            ),
+    ),
+  );
+  if (key == null) return const [];
+  final progress = ref.read(serviceProgressProvider);
   if (progress == null) return const [];
   final soldierId = ref.watch(activeSoldierProvider.select((s) => s?.id));
   final unlocked = ref.watch(
